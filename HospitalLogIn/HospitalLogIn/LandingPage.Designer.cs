@@ -70,11 +70,11 @@
             // label1
             // 
             this.label1.AutoSize = true;
-            this.label1.Font = new System.Drawing.Font("Microsoft Sans Serif", 15.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label1.Font = new System.Drawing.Font("Arial Rounded MT Bold", 15.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.label1.ForeColor = System.Drawing.Color.White;
-            this.label1.Location = new System.Drawing.Point(3, 9);
+            this.label1.Location = new System.Drawing.Point(12, 12);
             this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(392, 25);
+            this.label1.Size = new System.Drawing.Size(368, 24);
             this.label1.TabIndex = 1;
             this.label1.Text = "HOSPITAL MANAGEMENT SYSTEM";
             // 
@@ -99,40 +99,40 @@
             // lblTransferRoom
             // 
             this.lblTransferRoom.AutoSize = true;
-            this.lblTransferRoom.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblTransferRoom.Location = new System.Drawing.Point(656, 17);
+            this.lblTransferRoom.Font = new System.Drawing.Font("Arial Rounded MT Bold", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblTransferRoom.Location = new System.Drawing.Point(760, 17);
             this.lblTransferRoom.Name = "lblTransferRoom";
-            this.lblTransferRoom.Size = new System.Drawing.Size(89, 15);
+            this.lblTransferRoom.Size = new System.Drawing.Size(102, 15);
             this.lblTransferRoom.TabIndex = 8;
             this.lblTransferRoom.Text = "Transfer Room";
             // 
             // lblMedicalRecord
             // 
             this.lblMedicalRecord.AutoSize = true;
-            this.lblMedicalRecord.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblMedicalRecord.Location = new System.Drawing.Point(1031, 17);
+            this.lblMedicalRecord.Font = new System.Drawing.Font("Arial Rounded MT Bold", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblMedicalRecord.Location = new System.Drawing.Point(1065, 17);
             this.lblMedicalRecord.Name = "lblMedicalRecord";
-            this.lblMedicalRecord.Size = new System.Drawing.Size(94, 15);
+            this.lblMedicalRecord.Size = new System.Drawing.Size(108, 15);
             this.lblMedicalRecord.TabIndex = 7;
             this.lblMedicalRecord.Text = "Medical Record";
             // 
             // lblReports
             // 
             this.lblReports.AutoSize = true;
-            this.lblReports.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblReports.Font = new System.Drawing.Font("Arial Rounded MT Bold", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblReports.Location = new System.Drawing.Point(1261, 17);
             this.lblReports.Name = "lblReports";
-            this.lblReports.Size = new System.Drawing.Size(50, 15);
+            this.lblReports.Size = new System.Drawing.Size(58, 15);
             this.lblReports.TabIndex = 6;
             this.lblReports.Text = "Reports";
             // 
             // lblDischarge
             // 
             this.lblDischarge.AutoSize = true;
-            this.lblDischarge.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblDischarge.Location = new System.Drawing.Point(846, 17);
+            this.lblDischarge.Font = new System.Drawing.Font("Arial Rounded MT Bold", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblDischarge.Location = new System.Drawing.Point(927, 17);
             this.lblDischarge.Name = "lblDischarge";
-            this.lblDischarge.Size = new System.Drawing.Size(63, 15);
+            this.lblDischarge.Size = new System.Drawing.Size(74, 15);
             this.lblDischarge.TabIndex = 5;
             this.lblDischarge.Text = "Discharge";
             this.lblDischarge.Click += new System.EventHandler(this.lblDischarge_Click);
@@ -140,39 +140,41 @@
             // lblPayment
             // 
             this.lblPayment.AutoSize = true;
-            this.lblPayment.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblPayment.Location = new System.Drawing.Point(552, 17);
+            this.lblPayment.Font = new System.Drawing.Font("Arial Rounded MT Bold", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblPayment.Location = new System.Drawing.Point(626, 17);
             this.lblPayment.Name = "lblPayment";
-            this.lblPayment.Size = new System.Drawing.Size(55, 15);
+            this.lblPayment.Size = new System.Drawing.Size(64, 15);
             this.lblPayment.TabIndex = 4;
             this.lblPayment.Text = "Payment";
+            this.lblPayment.Click += new System.EventHandler(this.lblPayment_Click_1);
             // 
             // lblBilling
             // 
             this.lblBilling.AutoSize = true;
-            this.lblBilling.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblBilling.Location = new System.Drawing.Point(454, 17);
+            this.lblBilling.Font = new System.Drawing.Font("Arial Rounded MT Bold", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblBilling.Location = new System.Drawing.Point(514, 18);
             this.lblBilling.Name = "lblBilling";
-            this.lblBilling.Size = new System.Drawing.Size(41, 15);
+            this.lblBilling.Size = new System.Drawing.Size(48, 15);
             this.lblBilling.TabIndex = 3;
             this.lblBilling.Text = "Billing";
             // 
             // lblPatientServices
             // 
             this.lblPatientServices.AutoSize = true;
-            this.lblPatientServices.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblPatientServices.Location = new System.Drawing.Point(246, 17);
+            this.lblPatientServices.Font = new System.Drawing.Font("Arial Rounded MT Bold", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblPatientServices.Location = new System.Drawing.Point(291, 17);
             this.lblPatientServices.Name = "lblPatientServices";
-            this.lblPatientServices.Size = new System.Drawing.Size(149, 15);
+            this.lblPatientServices.Size = new System.Drawing.Size(179, 15);
             this.lblPatientServices.TabIndex = 2;
             this.lblPatientServices.Text = "Patient Services / Charges";
             // 
             // lblAdmission
             // 
             this.lblAdmission.AutoSize = true;
-            this.lblAdmission.Location = new System.Drawing.Point(153, 19);
+            this.lblAdmission.Font = new System.Drawing.Font("Arial Rounded MT Bold", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblAdmission.Location = new System.Drawing.Point(180, 17);
             this.lblAdmission.Name = "lblAdmission";
-            this.lblAdmission.Size = new System.Drawing.Size(54, 13);
+            this.lblAdmission.Size = new System.Drawing.Size(74, 15);
             this.lblAdmission.TabIndex = 1;
             this.lblAdmission.Text = "Admission";
             this.lblAdmission.Click += new System.EventHandler(this.lblAdmission_Click_1);
@@ -180,10 +182,10 @@
             // lblPatientManagement
             // 
             this.lblPatientManagement.AutoSize = true;
-            this.lblPatientManagement.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblPatientManagement.Font = new System.Drawing.Font("Arial Rounded MT Bold", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblPatientManagement.Location = new System.Drawing.Point(5, 17);
             this.lblPatientManagement.Name = "lblPatientManagement";
-            this.lblPatientManagement.Size = new System.Drawing.Size(122, 15);
+            this.lblPatientManagement.Size = new System.Drawing.Size(141, 15);
             this.lblPatientManagement.TabIndex = 0;
             this.lblPatientManagement.Text = "Patient Management";
             // 

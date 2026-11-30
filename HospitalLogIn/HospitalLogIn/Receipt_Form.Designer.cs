@@ -59,72 +59,78 @@
             // label3
             // 
             this.label3.AutoSize = true;
-            this.label3.Font = new System.Drawing.Font("Microsoft Sans Serif", 11.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label3.Font = new System.Drawing.Font("Arial Rounded MT Bold", 14.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.label3.ForeColor = System.Drawing.Color.White;
-            this.label3.Location = new System.Drawing.Point(3, 10);
+            this.label3.Location = new System.Drawing.Point(19, 9);
             this.label3.Name = "label3";
-            this.label3.Size = new System.Drawing.Size(65, 18);
+            this.label3.Size = new System.Drawing.Size(190, 22);
             this.label3.TabIndex = 0;
-            this.label3.Text = "Receipt";
+            this.label3.Text = "Receipt Information";
             // 
             // lblReceiptNo
             // 
             this.lblReceiptNo.AutoSize = true;
-            this.lblReceiptNo.Location = new System.Drawing.Point(13, 40);
+            this.lblReceiptNo.Font = new System.Drawing.Font("Arial Rounded MT Bold", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblReceiptNo.Location = new System.Drawing.Point(12, 51);
             this.lblReceiptNo.Name = "lblReceiptNo";
-            this.lblReceiptNo.Size = new System.Drawing.Size(64, 13);
+            this.lblReceiptNo.Size = new System.Drawing.Size(75, 14);
             this.lblReceiptNo.TabIndex = 23;
             this.lblReceiptNo.Text = "Receipt No.";
             // 
             // lblBillNo
             // 
             this.lblBillNo.AutoSize = true;
+            this.lblBillNo.Font = new System.Drawing.Font("Arial Rounded MT Bold", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblBillNo.Location = new System.Drawing.Point(12, 92);
             this.lblBillNo.Name = "lblBillNo";
-            this.lblBillNo.Size = new System.Drawing.Size(40, 13);
+            this.lblBillNo.Size = new System.Drawing.Size(48, 14);
             this.lblBillNo.TabIndex = 24;
             this.lblBillNo.Text = "Bill No.";
             // 
             // lblPatientName
             // 
             this.lblPatientName.AutoSize = true;
+            this.lblPatientName.Font = new System.Drawing.Font("Arial Rounded MT Bold", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblPatientName.Location = new System.Drawing.Point(12, 139);
             this.lblPatientName.Name = "lblPatientName";
-            this.lblPatientName.Size = new System.Drawing.Size(74, 13);
+            this.lblPatientName.Size = new System.Drawing.Size(88, 14);
             this.lblPatientName.TabIndex = 25;
             this.lblPatientName.Text = "Patient Name:";
             // 
             // lblPaymentDate
             // 
             this.lblPaymentDate.AutoSize = true;
+            this.lblPaymentDate.Font = new System.Drawing.Font("Arial Rounded MT Bold", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblPaymentDate.Location = new System.Drawing.Point(13, 188);
             this.lblPaymentDate.Name = "lblPaymentDate";
-            this.lblPaymentDate.Size = new System.Drawing.Size(77, 13);
+            this.lblPaymentDate.Size = new System.Drawing.Size(92, 14);
             this.lblPaymentDate.TabIndex = 26;
             this.lblPaymentDate.Text = "Payment Date:";
             // 
             // lblPaymentMethod
             // 
             this.lblPaymentMethod.AutoSize = true;
-            this.lblPaymentMethod.Location = new System.Drawing.Point(636, 40);
+            this.lblPaymentMethod.Font = new System.Drawing.Font("Arial Rounded MT Bold", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblPaymentMethod.Location = new System.Drawing.Point(598, 51);
             this.lblPaymentMethod.Name = "lblPaymentMethod";
-            this.lblPaymentMethod.Size = new System.Drawing.Size(117, 13);
+            this.lblPaymentMethod.Size = new System.Drawing.Size(141, 14);
             this.lblPaymentMethod.TabIndex = 27;
             this.lblPaymentMethod.Text = "Payment Method: Cash";
             // 
             // lblAmountPaid
             // 
             this.lblAmountPaid.AutoSize = true;
-            this.lblAmountPaid.Location = new System.Drawing.Point(636, 92);
+            this.lblAmountPaid.Font = new System.Drawing.Font("Arial Rounded MT Bold", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblAmountPaid.Location = new System.Drawing.Point(609, 92);
             this.lblAmountPaid.Name = "lblAmountPaid";
-            this.lblAmountPaid.Size = new System.Drawing.Size(70, 13);
+            this.lblAmountPaid.Size = new System.Drawing.Size(85, 14);
             this.lblAmountPaid.TabIndex = 28;
             this.lblAmountPaid.Text = "Amount Paid:";
             // 
             // btnPrint
             // 
             this.btnPrint.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(192)))), ((int)(((byte)(0)))));
-            this.btnPrint.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnPrint.Font = new System.Drawing.Font("Arial Rounded MT Bold", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnPrint.ForeColor = System.Drawing.Color.White;
             this.btnPrint.Location = new System.Drawing.Point(247, 239);
             this.btnPrint.Name = "btnPrint";
@@ -135,8 +141,9 @@
             // 
             // btnClose
             // 
-            this.btnClose.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(224)))), ((int)(((byte)(224)))), ((int)(((byte)(224)))));
-            this.btnClose.Font = new System.Drawing.Font("Microsoft Sans Serif", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnClose.BackColor = System.Drawing.Color.Gray;
+            this.btnClose.Font = new System.Drawing.Font("Arial Rounded MT Bold", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnClose.ForeColor = System.Drawing.Color.White;
             this.btnClose.Location = new System.Drawing.Point(585, 239);
             this.btnClose.Name = "btnClose";
             this.btnClose.Size = new System.Drawing.Size(103, 38);
@@ -157,18 +164,20 @@
             // lblDiscount
             // 
             this.lblDiscount.AutoSize = true;
+            this.lblDiscount.Font = new System.Drawing.Font("Arial Rounded MT Bold", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblDiscount.Location = new System.Drawing.Point(636, 139);
             this.lblDiscount.Name = "lblDiscount";
-            this.lblDiscount.Size = new System.Drawing.Size(52, 13);
+            this.lblDiscount.Size = new System.Drawing.Size(62, 14);
             this.lblDiscount.TabIndex = 31;
             this.lblDiscount.Text = "Discount:";
             // 
             // lblBalance
             // 
             this.lblBalance.AutoSize = true;
+            this.lblBalance.Font = new System.Drawing.Font("Arial Rounded MT Bold", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblBalance.Location = new System.Drawing.Point(636, 188);
             this.lblBalance.Name = "lblBalance";
-            this.lblBalance.Size = new System.Drawing.Size(49, 13);
+            this.lblBalance.Size = new System.Drawing.Size(58, 14);
             this.lblBalance.TabIndex = 32;
             this.lblBalance.Text = "Balance:";
             // 
