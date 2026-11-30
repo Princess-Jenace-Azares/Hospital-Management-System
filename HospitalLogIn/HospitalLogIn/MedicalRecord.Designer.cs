@@ -312,7 +312,7 @@
             this.Controls.Add(this.panel2);
             this.Name = "MedicalRecord";
             this.Text = "Medical Records";
-            this.Load += new System.EventHandler(this.MedicalRecord_Load);
+          
             this.panel2.ResumeLayout(false);
             this.panel2.PerformLayout();
             this.panel1.ResumeLayout(false);
