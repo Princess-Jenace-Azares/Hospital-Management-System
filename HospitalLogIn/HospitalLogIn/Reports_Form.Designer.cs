@@ -194,9 +194,9 @@
             // dgvReports
             // 
             this.dgvReports.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            this.dgvReports.Location = new System.Drawing.Point(12, 184);
+            this.dgvReports.Location = new System.Drawing.Point(0, 184);
             this.dgvReports.Name = "dgvReports";
-            this.dgvReports.Size = new System.Drawing.Size(1278, 396);
+            this.dgvReports.Size = new System.Drawing.Size(1290, 396);
             this.dgvReports.TabIndex = 25;
             // 
             // Reports_Form
