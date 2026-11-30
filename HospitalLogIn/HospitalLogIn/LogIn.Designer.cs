@@ -29,9 +29,6 @@
         private void InitializeComponent()
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(LogIn));
-            this.rdoAdmin = new System.Windows.Forms.RadioButton();
-            this.rdoBillingStaff = new System.Windows.Forms.RadioButton();
-            this.rdoCashier = new System.Windows.Forms.RadioButton();
             this.label1 = new System.Windows.Forms.Label();
             this.label2 = new System.Windows.Forms.Label();
             this.label3 = new System.Windows.Forms.Label();
@@ -47,45 +44,6 @@
             this.panel1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).BeginInit();
             this.SuspendLayout();
-            // 
-            // rdoAdmin
-            // 
-            this.rdoAdmin.AutoSize = true;
-            this.rdoAdmin.Font = new System.Drawing.Font("Microsoft Sans Serif", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.rdoAdmin.ForeColor = System.Drawing.Color.Green;
-            this.rdoAdmin.Location = new System.Drawing.Point(361, 108);
-            this.rdoAdmin.Name = "rdoAdmin";
-            this.rdoAdmin.Size = new System.Drawing.Size(68, 20);
-            this.rdoAdmin.TabIndex = 0;
-            this.rdoAdmin.TabStop = true;
-            this.rdoAdmin.Text = "Admin";
-            this.rdoAdmin.UseVisualStyleBackColor = true;
-            // 
-            // rdoBillingStaff
-            // 
-            this.rdoBillingStaff.AutoSize = true;
-            this.rdoBillingStaff.Font = new System.Drawing.Font("Microsoft Sans Serif", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.rdoBillingStaff.ForeColor = System.Drawing.Color.Green;
-            this.rdoBillingStaff.Location = new System.Drawing.Point(523, 108);
-            this.rdoBillingStaff.Name = "rdoBillingStaff";
-            this.rdoBillingStaff.Size = new System.Drawing.Size(103, 20);
-            this.rdoBillingStaff.TabIndex = 1;
-            this.rdoBillingStaff.TabStop = true;
-            this.rdoBillingStaff.Text = "Billing Staff";
-            this.rdoBillingStaff.UseVisualStyleBackColor = true;
-            // 
-            // rdoCashier
-            // 
-            this.rdoCashier.AutoSize = true;
-            this.rdoCashier.Font = new System.Drawing.Font("Microsoft Sans Serif", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.rdoCashier.ForeColor = System.Drawing.Color.Green;
-            this.rdoCashier.Location = new System.Drawing.Point(686, 108);
-            this.rdoCashier.Name = "rdoCashier";
-            this.rdoCashier.Size = new System.Drawing.Size(78, 20);
-            this.rdoCashier.TabIndex = 2;
-            this.rdoCashier.TabStop = true;
-            this.rdoCashier.Text = "Cashier";
-            this.rdoCashier.UseVisualStyleBackColor = true;
             // 
             // label1
             // 
@@ -221,9 +179,6 @@
             this.Controls.Add(this.label3);
             this.Controls.Add(this.label2);
             this.Controls.Add(this.label1);
-            this.Controls.Add(this.rdoCashier);
-            this.Controls.Add(this.rdoBillingStaff);
-            this.Controls.Add(this.rdoAdmin);
             this.Name = "LogIn";
             this.Text = "Login";
             this.Load += new System.EventHandler(this.LogIn_Load);
@@ -236,10 +191,6 @@
         }
 
         #endregion
-
-        private System.Windows.Forms.RadioButton rdoAdmin;
-        private System.Windows.Forms.RadioButton rdoBillingStaff;
-        private System.Windows.Forms.RadioButton rdoCashier;
         private System.Windows.Forms.Label label1;
         private System.Windows.Forms.Label label2;
         private System.Windows.Forms.Label label3;

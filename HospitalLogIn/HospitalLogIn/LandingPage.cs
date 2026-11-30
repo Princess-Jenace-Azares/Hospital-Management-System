@@ -270,6 +270,11 @@ namespace HospitalLogIn
                 }
             }
         }
+
+        private void lblAdmission_Click_1(object sender, EventArgs e)
+        {
+
+        }
     }
 }
 

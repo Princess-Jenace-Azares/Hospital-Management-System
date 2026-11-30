@@ -33,14 +33,10 @@
             this.btnDelete = new System.Windows.Forms.Button();
             this.btnUpdate = new System.Windows.Forms.Button();
             this.btnAdd = new System.Windows.Forms.Button();
-            this.cmbStatus = new System.Windows.Forms.ComboBox();
             this.cmbGender = new System.Windows.Forms.ComboBox();
-            this.txtAge = new System.Windows.Forms.TextBox();
             this.txtPatientName = new System.Windows.Forms.TextBox();
             this.txtPatientID = new System.Windows.Forms.TextBox();
             this.label10 = new System.Windows.Forms.Label();
-            this.label8 = new System.Windows.Forms.Label();
-            this.label6 = new System.Windows.Forms.Label();
             this.label5 = new System.Windows.Forms.Label();
             this.label4 = new System.Windows.Forms.Label();
             this.panel2 = new System.Windows.Forms.Panel();
@@ -49,6 +45,26 @@
             this.panel4 = new System.Windows.Forms.Panel();
             this.label11 = new System.Windows.Forms.Label();
             this.dgvPatients = new System.Windows.Forms.DataGridView();
+            this.txtAddress = new System.Windows.Forms.TextBox();
+            this.label1 = new System.Windows.Forms.Label();
+            this.dtpDateOfBirth = new System.Windows.Forms.DateTimePicker();
+            this.label2 = new System.Windows.Forms.Label();
+            this.cmbCivilStatus = new System.Windows.Forms.ComboBox();
+            this.label6 = new System.Windows.Forms.Label();
+            this.cmbBloodType = new System.Windows.Forms.ComboBox();
+            this.label7 = new System.Windows.Forms.Label();
+            this.txtTemperature = new System.Windows.Forms.TextBox();
+            this.label8 = new System.Windows.Forms.Label();
+            this.txtBroughtBy = new System.Windows.Forms.TextBox();
+            this.txtRelation = new System.Windows.Forms.TextBox();
+            this.label9 = new System.Windows.Forms.Label();
+            this.label12 = new System.Windows.Forms.Label();
+            this.txtHeight = new System.Windows.Forms.TextBox();
+            this.txtWeight = new System.Windows.Forms.TextBox();
+            this.txtAllergy = new System.Windows.Forms.TextBox();
+            this.label13 = new System.Windows.Forms.Label();
+            this.label14 = new System.Windows.Forms.Label();
+            this.label15 = new System.Windows.Forms.Label();
             this.panel1.SuspendLayout();
             this.panel2.SuspendLayout();
             this.panel3.SuspendLayout();
@@ -57,23 +73,39 @@
             // 
             // panel1
             // 
+            this.panel1.Controls.Add(this.label15);
+            this.panel1.Controls.Add(this.label14);
+            this.panel1.Controls.Add(this.label13);
+            this.panel1.Controls.Add(this.txtAllergy);
+            this.panel1.Controls.Add(this.txtWeight);
+            this.panel1.Controls.Add(this.txtHeight);
+            this.panel1.Controls.Add(this.label12);
+            this.panel1.Controls.Add(this.label9);
+            this.panel1.Controls.Add(this.txtRelation);
+            this.panel1.Controls.Add(this.txtBroughtBy);
+            this.panel1.Controls.Add(this.label8);
+            this.panel1.Controls.Add(this.txtTemperature);
+            this.panel1.Controls.Add(this.label7);
+            this.panel1.Controls.Add(this.cmbBloodType);
+            this.panel1.Controls.Add(this.label6);
+            this.panel1.Controls.Add(this.cmbCivilStatus);
+            this.panel1.Controls.Add(this.label2);
+            this.panel1.Controls.Add(this.dtpDateOfBirth);
+            this.panel1.Controls.Add(this.label1);
+            this.panel1.Controls.Add(this.txtAddress);
             this.panel1.Controls.Add(this.btnRefresh);
+            this.panel1.Controls.Add(this.btnAdd);
             this.panel1.Controls.Add(this.btnDelete);
             this.panel1.Controls.Add(this.btnUpdate);
-            this.panel1.Controls.Add(this.btnAdd);
-            this.panel1.Controls.Add(this.cmbStatus);
             this.panel1.Controls.Add(this.cmbGender);
-            this.panel1.Controls.Add(this.txtAge);
             this.panel1.Controls.Add(this.txtPatientName);
             this.panel1.Controls.Add(this.txtPatientID);
             this.panel1.Controls.Add(this.label10);
-            this.panel1.Controls.Add(this.label8);
-            this.panel1.Controls.Add(this.label6);
             this.panel1.Controls.Add(this.label5);
             this.panel1.Controls.Add(this.label4);
             this.panel1.Location = new System.Drawing.Point(0, 32);
             this.panel1.Name = "panel1";
-            this.panel1.Size = new System.Drawing.Size(1312, 108);
+            this.panel1.Size = new System.Drawing.Size(1312, 164);
             this.panel1.TabIndex = 9;
             this.panel1.Paint += new System.Windows.Forms.PaintEventHandler(this.panel1_Paint);
             // 
@@ -81,7 +113,7 @@
             // 
             this.btnRefresh.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(224)))), ((int)(((byte)(224)))), ((int)(((byte)(224)))));
             this.btnRefresh.Font = new System.Drawing.Font("Microsoft Sans Serif", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnRefresh.Location = new System.Drawing.Point(890, 76);
+            this.btnRefresh.Location = new System.Drawing.Point(811, 122);
             this.btnRefresh.Name = "btnRefresh";
             this.btnRefresh.Size = new System.Drawing.Size(100, 29);
             this.btnRefresh.TabIndex = 17;
@@ -92,7 +124,7 @@
             // 
             this.btnDelete.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(224)))), ((int)(((byte)(224)))), ((int)(((byte)(224)))));
             this.btnDelete.Font = new System.Drawing.Font("Microsoft Sans Serif", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnDelete.Location = new System.Drawing.Point(686, 74);
+            this.btnDelete.Location = new System.Drawing.Point(632, 119);
             this.btnDelete.Name = "btnDelete";
             this.btnDelete.Size = new System.Drawing.Size(103, 31);
             this.btnDelete.TabIndex = 16;
@@ -104,7 +136,7 @@
             this.btnUpdate.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(224)))), ((int)(((byte)(224)))), ((int)(((byte)(224)))));
             this.btnUpdate.Font = new System.Drawing.Font("Microsoft Sans Serif", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnUpdate.ForeColor = System.Drawing.Color.Black;
-            this.btnUpdate.Location = new System.Drawing.Point(472, 73);
+            this.btnUpdate.Location = new System.Drawing.Point(1020, 120);
             this.btnUpdate.Name = "btnUpdate";
             this.btnUpdate.Size = new System.Drawing.Size(95, 32);
             this.btnUpdate.TabIndex = 15;
@@ -116,35 +148,20 @@
             this.btnAdd.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(192)))), ((int)(((byte)(0)))));
             this.btnAdd.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnAdd.ForeColor = System.Drawing.Color.White;
-            this.btnAdd.Location = new System.Drawing.Point(234, 72);
+            this.btnAdd.Location = new System.Drawing.Point(441, 119);
             this.btnAdd.Name = "btnAdd";
             this.btnAdd.Size = new System.Drawing.Size(105, 32);
             this.btnAdd.TabIndex = 14;
             this.btnAdd.Text = "Add Patient";
             this.btnAdd.UseVisualStyleBackColor = false;
             // 
-            // cmbStatus
-            // 
-            this.cmbStatus.FormattingEnabled = true;
-            this.cmbStatus.Location = new System.Drawing.Point(787, 18);
-            this.cmbStatus.Name = "cmbStatus";
-            this.cmbStatus.Size = new System.Drawing.Size(284, 21);
-            this.cmbStatus.TabIndex = 12;
-            // 
             // cmbGender
             // 
             this.cmbGender.FormattingEnabled = true;
-            this.cmbGender.Location = new System.Drawing.Point(514, 49);
+            this.cmbGender.Location = new System.Drawing.Point(507, 16);
             this.cmbGender.Name = "cmbGender";
-            this.cmbGender.Size = new System.Drawing.Size(240, 21);
+            this.cmbGender.Size = new System.Drawing.Size(162, 21);
             this.cmbGender.TabIndex = 10;
-            // 
-            // txtAge
-            // 
-            this.txtAge.Location = new System.Drawing.Point(849, 50);
-            this.txtAge.Name = "txtAge";
-            this.txtAge.Size = new System.Drawing.Size(265, 20);
-            this.txtAge.TabIndex = 9;
             // 
             // txtPatientName
             // 
@@ -155,37 +172,19 @@
             // 
             // txtPatientID
             // 
-            this.txtPatientID.Location = new System.Drawing.Point(200, 16);
+            this.txtPatientID.Location = new System.Drawing.Point(92, 15);
             this.txtPatientID.Name = "txtPatientID";
-            this.txtPatientID.Size = new System.Drawing.Size(281, 20);
+            this.txtPatientID.Size = new System.Drawing.Size(311, 20);
             this.txtPatientID.TabIndex = 7;
             // 
             // label10
             // 
             this.label10.AutoSize = true;
-            this.label10.Location = new System.Drawing.Point(456, 53);
+            this.label10.Location = new System.Drawing.Point(438, 21);
             this.label10.Name = "label10";
             this.label10.Size = new System.Drawing.Size(45, 13);
             this.label10.TabIndex = 6;
             this.label10.Text = "Gender:";
-            // 
-            // label8
-            // 
-            this.label8.AutoSize = true;
-            this.label8.Location = new System.Drawing.Point(714, 21);
-            this.label8.Name = "label8";
-            this.label8.Size = new System.Drawing.Size(40, 13);
-            this.label8.TabIndex = 4;
-            this.label8.Text = "Status:";
-            // 
-            // label6
-            // 
-            this.label6.AutoSize = true;
-            this.label6.Location = new System.Drawing.Point(793, 52);
-            this.label6.Name = "label6";
-            this.label6.Size = new System.Drawing.Size(29, 13);
-            this.label6.TabIndex = 2;
-            this.label6.Text = "Age:";
             // 
             // label5
             // 
@@ -199,7 +198,7 @@
             // label4
             // 
             this.label4.AutoSize = true;
-            this.label4.Location = new System.Drawing.Point(137, 21);
+            this.label4.Location = new System.Drawing.Point(12, 19);
             this.label4.Name = "label4";
             this.label4.Size = new System.Drawing.Size(57, 13);
             this.label4.TabIndex = 0;
@@ -232,10 +231,11 @@
             this.panel3.Controls.Add(this.panel4);
             this.panel3.Controls.Add(this.label11);
             this.panel3.ForeColor = System.Drawing.Color.Green;
-            this.panel3.Location = new System.Drawing.Point(-3, 146);
+            this.panel3.Location = new System.Drawing.Point(0, 189);
             this.panel3.Name = "panel3";
             this.panel3.Size = new System.Drawing.Size(1315, 31);
             this.panel3.TabIndex = 11;
+            this.panel3.Paint += new System.Windows.Forms.PaintEventHandler(this.panel3_Paint);
             // 
             // panel4
             // 
@@ -258,10 +258,172 @@
             // dgvPatients
             // 
             this.dgvPatients.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            this.dgvPatients.Location = new System.Drawing.Point(6, 175);
+            this.dgvPatients.Location = new System.Drawing.Point(3, 218);
             this.dgvPatients.Name = "dgvPatients";
             this.dgvPatients.Size = new System.Drawing.Size(1292, 401);
             this.dgvPatients.TabIndex = 12;
+            // 
+            // txtAddress
+            // 
+            this.txtAddress.Location = new System.Drawing.Point(92, 81);
+            this.txtAddress.Name = "txtAddress";
+            this.txtAddress.Size = new System.Drawing.Size(311, 20);
+            this.txtAddress.TabIndex = 18;
+            // 
+            // label1
+            // 
+            this.label1.AutoSize = true;
+            this.label1.Location = new System.Drawing.Point(12, 84);
+            this.label1.Name = "label1";
+            this.label1.Size = new System.Drawing.Size(48, 13);
+            this.label1.TabIndex = 19;
+            this.label1.Text = "Address:";
+            // 
+            // dtpDateOfBirth
+            // 
+            this.dtpDateOfBirth.Location = new System.Drawing.Point(92, 107);
+            this.dtpDateOfBirth.Name = "dtpDateOfBirth";
+            this.dtpDateOfBirth.Size = new System.Drawing.Size(200, 20);
+            this.dtpDateOfBirth.TabIndex = 20;
+            // 
+            // label2
+            // 
+            this.label2.AutoSize = true;
+            this.label2.Location = new System.Drawing.Point(12, 114);
+            this.label2.Name = "label2";
+            this.label2.Size = new System.Drawing.Size(69, 13);
+            this.label2.TabIndex = 21;
+            this.label2.Text = "Date of Birth:";
+            // 
+            // cmbCivilStatus
+            // 
+            this.cmbCivilStatus.FormattingEnabled = true;
+            this.cmbCivilStatus.Location = new System.Drawing.Point(1106, 53);
+            this.cmbCivilStatus.Name = "cmbCivilStatus";
+            this.cmbCivilStatus.Size = new System.Drawing.Size(182, 21);
+            this.cmbCivilStatus.TabIndex = 22;
+            // 
+            // label6
+            // 
+            this.label6.AutoSize = true;
+            this.label6.Location = new System.Drawing.Point(995, 56);
+            this.label6.Name = "label6";
+            this.label6.Size = new System.Drawing.Size(62, 13);
+            this.label6.TabIndex = 23;
+            this.label6.Text = "Civil Status:";
+            // 
+            // cmbBloodType
+            // 
+            this.cmbBloodType.FormattingEnabled = true;
+            this.cmbBloodType.Location = new System.Drawing.Point(778, 24);
+            this.cmbBloodType.Name = "cmbBloodType";
+            this.cmbBloodType.Size = new System.Drawing.Size(172, 21);
+            this.cmbBloodType.TabIndex = 24;
+            // 
+            // label7
+            // 
+            this.label7.AutoSize = true;
+            this.label7.Location = new System.Drawing.Point(698, 28);
+            this.label7.Name = "label7";
+            this.label7.Size = new System.Drawing.Size(64, 13);
+            this.label7.TabIndex = 25;
+            this.label7.Text = "Blood Type:";
+            // 
+            // txtTemperature
+            // 
+            this.txtTemperature.Location = new System.Drawing.Point(1106, 21);
+            this.txtTemperature.Name = "txtTemperature";
+            this.txtTemperature.Size = new System.Drawing.Size(180, 20);
+            this.txtTemperature.TabIndex = 26;
+            // 
+            // label8
+            // 
+            this.label8.AutoSize = true;
+            this.label8.Location = new System.Drawing.Point(987, 24);
+            this.label8.Name = "label8";
+            this.label8.Size = new System.Drawing.Size(70, 13);
+            this.label8.TabIndex = 27;
+            this.label8.Text = "Temperature:";
+            // 
+            // txtBroughtBy
+            // 
+            this.txtBroughtBy.Location = new System.Drawing.Point(778, 85);
+            this.txtBroughtBy.Name = "txtBroughtBy";
+            this.txtBroughtBy.Size = new System.Drawing.Size(172, 20);
+            this.txtBroughtBy.TabIndex = 28;
+            // 
+            // txtRelation
+            // 
+            this.txtRelation.Location = new System.Drawing.Point(1106, 88);
+            this.txtRelation.Name = "txtRelation";
+            this.txtRelation.Size = new System.Drawing.Size(180, 20);
+            this.txtRelation.TabIndex = 29;
+            // 
+            // label9
+            // 
+            this.label9.AutoSize = true;
+            this.label9.Location = new System.Drawing.Point(701, 88);
+            this.label9.Name = "label9";
+            this.label9.Size = new System.Drawing.Size(61, 13);
+            this.label9.TabIndex = 30;
+            this.label9.Text = "Brought by:";
+            // 
+            // label12
+            // 
+            this.label12.AutoSize = true;
+            this.label12.Location = new System.Drawing.Point(1008, 91);
+            this.label12.Name = "label12";
+            this.label12.Size = new System.Drawing.Size(49, 13);
+            this.label12.TabIndex = 31;
+            this.label12.Text = "Relation:";
+            // 
+            // txtHeight
+            // 
+            this.txtHeight.Location = new System.Drawing.Point(507, 49);
+            this.txtHeight.Name = "txtHeight";
+            this.txtHeight.Size = new System.Drawing.Size(162, 20);
+            this.txtHeight.TabIndex = 32;
+            // 
+            // txtWeight
+            // 
+            this.txtWeight.Location = new System.Drawing.Point(507, 81);
+            this.txtWeight.Name = "txtWeight";
+            this.txtWeight.Size = new System.Drawing.Size(162, 20);
+            this.txtWeight.TabIndex = 33;
+            // 
+            // txtAllergy
+            // 
+            this.txtAllergy.Location = new System.Drawing.Point(778, 58);
+            this.txtAllergy.Name = "txtAllergy";
+            this.txtAllergy.Size = new System.Drawing.Size(172, 20);
+            this.txtAllergy.TabIndex = 34;
+            // 
+            // label13
+            // 
+            this.label13.AutoSize = true;
+            this.label13.Location = new System.Drawing.Point(721, 61);
+            this.label13.Name = "label13";
+            this.label13.Size = new System.Drawing.Size(41, 13);
+            this.label13.TabIndex = 35;
+            this.label13.Text = "Allergy:";
+            // 
+            // label14
+            // 
+            this.label14.AutoSize = true;
+            this.label14.Location = new System.Drawing.Point(438, 52);
+            this.label14.Name = "label14";
+            this.label14.Size = new System.Drawing.Size(41, 13);
+            this.label14.TabIndex = 36;
+            this.label14.Text = "Height:";
+            // 
+            // label15
+            // 
+            this.label15.AutoSize = true;
+            this.label15.Location = new System.Drawing.Point(435, 84);
+            this.label15.Name = "label15";
+            this.label15.Size = new System.Drawing.Size(44, 13);
+            this.label15.TabIndex = 37;
+            this.label15.Text = "Weight:";
             // 
             // Admin_Dashboard
             // 
@@ -289,18 +451,14 @@
 
         #endregion
         private System.Windows.Forms.Panel panel1;
-        private System.Windows.Forms.Label label6;
         private System.Windows.Forms.Label label5;
         private System.Windows.Forms.Label label4;
         private System.Windows.Forms.Panel panel2;
         private System.Windows.Forms.Label label3;
-        private System.Windows.Forms.ComboBox cmbStatus;
         private System.Windows.Forms.ComboBox cmbGender;
-        private System.Windows.Forms.TextBox txtAge;
         private System.Windows.Forms.TextBox txtPatientName;
         private System.Windows.Forms.TextBox txtPatientID;
         private System.Windows.Forms.Label label10;
-        private System.Windows.Forms.Label label8;
         private System.Windows.Forms.Button btnRefresh;
         private System.Windows.Forms.Button btnDelete;
         private System.Windows.Forms.Button btnUpdate;
@@ -309,5 +467,25 @@
         private System.Windows.Forms.Panel panel4;
         private System.Windows.Forms.Label label11;
         private System.Windows.Forms.DataGridView dgvPatients;
+        private System.Windows.Forms.TextBox txtAddress;
+        private System.Windows.Forms.Label label1;
+        private System.Windows.Forms.TextBox txtRelation;
+        private System.Windows.Forms.TextBox txtBroughtBy;
+        private System.Windows.Forms.Label label8;
+        private System.Windows.Forms.TextBox txtTemperature;
+        private System.Windows.Forms.Label label7;
+        private System.Windows.Forms.ComboBox cmbBloodType;
+        private System.Windows.Forms.Label label6;
+        private System.Windows.Forms.ComboBox cmbCivilStatus;
+        private System.Windows.Forms.Label label2;
+        private System.Windows.Forms.DateTimePicker dtpDateOfBirth;
+        private System.Windows.Forms.Label label12;
+        private System.Windows.Forms.Label label9;
+        private System.Windows.Forms.Label label15;
+        private System.Windows.Forms.Label label14;
+        private System.Windows.Forms.Label label13;
+        private System.Windows.Forms.TextBox txtAllergy;
+        private System.Windows.Forms.TextBox txtWeight;
+        private System.Windows.Forms.TextBox txtHeight;
     }
 }

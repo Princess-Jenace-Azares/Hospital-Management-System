@@ -40,6 +40,8 @@
             this.lblAdmission = new System.Windows.Forms.Label();
             this.lblPatientManagement = new System.Windows.Forms.Label();
             this.panelContent = new System.Windows.Forms.Panel();
+            this.lblMedicalRecord = new System.Windows.Forms.Label();
+            this.lblTransferRoom = new System.Windows.Forms.Label();
             this.panel1.SuspendLayout();
             this.panel2.SuspendLayout();
             this.SuspendLayout();
@@ -79,6 +81,8 @@
             // panel2
             // 
             this.panel2.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(255)))), ((int)(((byte)(192)))));
+            this.panel2.Controls.Add(this.lblTransferRoom);
+            this.panel2.Controls.Add(this.lblMedicalRecord);
             this.panel2.Controls.Add(this.lblReports);
             this.panel2.Controls.Add(this.lblDischarge);
             this.panel2.Controls.Add(this.lblPayment);
@@ -106,7 +110,7 @@
             // 
             this.lblDischarge.AutoSize = true;
             this.lblDischarge.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblDischarge.Location = new System.Drawing.Point(1064, 17);
+            this.lblDischarge.Location = new System.Drawing.Point(846, 17);
             this.lblDischarge.Name = "lblDischarge";
             this.lblDischarge.Size = new System.Drawing.Size(63, 15);
             this.lblDischarge.TabIndex = 5;
@@ -117,7 +121,7 @@
             // 
             this.lblPayment.AutoSize = true;
             this.lblPayment.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblPayment.Location = new System.Drawing.Point(848, 19);
+            this.lblPayment.Location = new System.Drawing.Point(552, 17);
             this.lblPayment.Name = "lblPayment";
             this.lblPayment.Size = new System.Drawing.Size(55, 15);
             this.lblPayment.TabIndex = 4;
@@ -127,7 +131,7 @@
             // 
             this.lblBilling.AutoSize = true;
             this.lblBilling.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblBilling.Location = new System.Drawing.Point(641, 17);
+            this.lblBilling.Location = new System.Drawing.Point(454, 17);
             this.lblBilling.Name = "lblBilling";
             this.lblBilling.Size = new System.Drawing.Size(41, 15);
             this.lblBilling.TabIndex = 3;
@@ -137,7 +141,7 @@
             // 
             this.lblPatientServices.AutoSize = true;
             this.lblPatientServices.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblPatientServices.Location = new System.Drawing.Point(372, 17);
+            this.lblPatientServices.Location = new System.Drawing.Point(246, 17);
             this.lblPatientServices.Name = "lblPatientServices";
             this.lblPatientServices.Size = new System.Drawing.Size(149, 15);
             this.lblPatientServices.TabIndex = 2;
@@ -146,11 +150,12 @@
             // lblAdmission
             // 
             this.lblAdmission.AutoSize = true;
-            this.lblAdmission.Location = new System.Drawing.Point(210, 19);
+            this.lblAdmission.Location = new System.Drawing.Point(153, 19);
             this.lblAdmission.Name = "lblAdmission";
             this.lblAdmission.Size = new System.Drawing.Size(54, 13);
             this.lblAdmission.TabIndex = 1;
             this.lblAdmission.Text = "Admission";
+            this.lblAdmission.Click += new System.EventHandler(this.lblAdmission_Click_1);
             // 
             // lblPatientManagement
             // 
@@ -168,6 +173,26 @@
             this.panelContent.Name = "panelContent";
             this.panelContent.Size = new System.Drawing.Size(1326, 620);
             this.panelContent.TabIndex = 2;
+            // 
+            // lblMedicalRecord
+            // 
+            this.lblMedicalRecord.AutoSize = true;
+            this.lblMedicalRecord.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblMedicalRecord.Location = new System.Drawing.Point(1031, 17);
+            this.lblMedicalRecord.Name = "lblMedicalRecord";
+            this.lblMedicalRecord.Size = new System.Drawing.Size(94, 15);
+            this.lblMedicalRecord.TabIndex = 7;
+            this.lblMedicalRecord.Text = "Medical Record";
+            // 
+            // lblTransferRoom
+            // 
+            this.lblTransferRoom.AutoSize = true;
+            this.lblTransferRoom.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblTransferRoom.Location = new System.Drawing.Point(656, 17);
+            this.lblTransferRoom.Name = "lblTransferRoom";
+            this.lblTransferRoom.Size = new System.Drawing.Size(89, 15);
+            this.lblTransferRoom.TabIndex = 8;
+            this.lblTransferRoom.Text = "Transfer Room";
             // 
             // LandingPage
             // 
@@ -203,5 +228,7 @@
         private System.Windows.Forms.Label lblDischarge;
         private System.Windows.Forms.Label lblReports;
         private System.Windows.Forms.Label lblLogOut;
+        private System.Windows.Forms.Label lblTransferRoom;
+        private System.Windows.Forms.Label lblMedicalRecord;
     }
 }
