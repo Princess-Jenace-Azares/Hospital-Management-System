@@ -1,5 +1,5 @@
-﻿
-using System;
+﻿using System;
+using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 using System.Windows.Forms;
@@ -8,7 +8,16 @@ namespace HospitalLogIn
 {
     public partial class Payment_Form : Form
     {
-        private bool isLoadingBills = false;
+        private bool loading = false;
+        private bool billSelected = false;
+
+        private decimal billTotal = 0;
+        private decimal billPaid = 0;
+        private decimal billStoredDiscount = 0;
+        private decimal currentBalance = 0;
+
+        private readonly Dictionary<string, decimal> discountRates =
+            new Dictionary<string, decimal>();
 
         public Payment_Form()
         {
@@ -18,567 +27,602 @@ namespace HospitalLogIn
             txtTotalBill.ReadOnly = true;
             txtAlreadyPaid.ReadOnly = true;
             txtBalance.ReadOnly = true;
+            txtDiscountAmount.ReadOnly = true;
+            txtDiscountedTotal.ReadOnly = true;
 
             cmbBillNo.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbDiscount.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbPaymentMethod.DropDownStyle = ComboBoxStyle.DropDownList;
 
+            cmbPaymentMethod.Items.Clear();
+            cmbPaymentMethod.Items.Add("Cash");
+            cmbPaymentMethod.SelectedIndex = 0;
+            cmbPaymentMethod.Enabled = false;
+
+            chkAgreement.Enabled = false;
+            txtAgreementName.Enabled = false;
 
             btnProcessPayment.Click += btnProcessPayment_Click;
             btnUpdate.Click += btnUpdate_Click;
             btnDelete.Click += btnDelete_Click;
             btnRefresh.Click += btnRefresh_Click;
 
-            cmbBillNo.SelectedIndexChanged += cmbBillNo_SelectedIndexChanged;
+            cmbBillNo.SelectedIndexChanged +=
+                cmbBillNo_SelectedIndexChanged;
 
-            dgvPayments.CellClick += dgvPayments_CellClick;
+            cmbDiscount.SelectedIndexChanged +=
+                cmbDiscount_SelectedIndexChanged;
 
-            cmbPaymentMethod.Items.Clear();
+            txtAmountPaid.TextChanged +=
+                txtAmountPaid_TextChanged;
 
-            cmbPaymentMethod.Items.AddRange(new object[]
-            {
-                "Cash",
-                "Credit Card",
-                "Debit Card",
-                "Bank Transfer",
-                "GCash"
-            });
+            chkAgreement.CheckedChanged +=
+                chkAgreement_CheckedChanged;
+
+            dgvPayments.CellClick +=
+                dgvPayments_CellClick;
 
             this.Shown += Payment_Form_Shown;
         }
 
-        private void Payment_Form_Shown(object sender, EventArgs e)
+        private void Payment_Form_Shown(
+            object sender,
+            EventArgs e)
         {
-            LoadBillNumbers();
+            LoadDiscounts();
+            LoadBills();
             LoadPayments();
         }
 
-        private void LoadBillNumbers()
+        private void LoadDiscounts()
         {
             try
             {
-                isLoadingBills = true;
+                loading = true;
 
-                using (SqlConnection con = DatabaseConnection.GetConnection())
+                DataTable dt = Db.GetTable(@"
+                    SELECT DiscountType, Rate
+                    FROM Discount_Types
+                    ORDER BY
+                        CASE WHEN DiscountType = 'None' THEN 0 ELSE 1 END,
+                        DiscountType");
+
+                discountRates.Clear();
+
+                foreach (DataRow row in dt.Rows)
                 {
-                    string query = @"
-                        SELECT DISTINCT BillNo
-                        FROM Bill_Records
-                        ORDER BY BillNo DESC";
-
-                    SqlDataAdapter da = new SqlDataAdapter(query, con);
-
-                    DataTable dt = new DataTable();
-                    da.Fill(dt);
-
-                    cmbBillNo.DataSource = null;
-                    cmbBillNo.Items.Clear();
-
-                    cmbBillNo.DisplayMember = "BillNo";
-                    cmbBillNo.ValueMember = "BillNo";
-                    cmbBillNo.DataSource = dt;
-
-                    cmbBillNo.SelectedIndex = -1;
+                    discountRates[
+                        Convert.ToString(row["DiscountType"])] =
+                        Convert.ToDecimal(row["Rate"]);
                 }
+
+                cmbDiscount.DataSource = null;
+                cmbDiscount.DisplayMember = "DiscountType";
+                cmbDiscount.ValueMember = "DiscountType";
+                cmbDiscount.DataSource = dt;
+                cmbDiscount.SelectedIndex =
+                    dt.Rows.Count > 0 ? 0 : -1;
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
-                    "Unable to load Bill Numbers:\n" + ex.Message,
-                    "Database Error"
-                );
+                UiHelper.ShowError(
+                    "Unable to load the discount types.",
+                    ex);
             }
             finally
             {
-                isLoadingBills = false;
+                loading = false;
             }
         }
 
-        private void cmbBillNo_SelectedIndexChanged(object sender, EventArgs e)
+        private void LoadBills()
         {
-            if (isLoadingBills)
-                return;
-
-            if (cmbBillNo.SelectedIndex == -1)
+            try
             {
-                ClearBillInformation();
-                return;
-            }
+                loading = true;
 
-            CheckBill();
+                DataTable dt = Db.GetTable(@"
+                    SELECT
+                        b.BillNo,
+                        CAST(b.BillNo AS VARCHAR(20))
+                            + ' - ' + p.PatientName AS BillInfo
+                    FROM Bill_Records b
+                    INNER JOIN Admission_Records a
+                        ON a.AdmissionID = b.AdmissionID
+                    INNER JOIN Patient_Records p
+                        ON p.PatientID = a.PatientID
+                    ORDER BY b.BillNo DESC");
+
+                cmbBillNo.DataSource = null;
+                cmbBillNo.DisplayMember = "BillInfo";
+                cmbBillNo.ValueMember = "BillNo";
+                cmbBillNo.DataSource = dt;
+                cmbBillNo.SelectedIndex = -1;
+
+                ClearBillInformation();
+            }
+            catch (Exception ex)
+            {
+                UiHelper.ShowError(
+                    "Unable to load the bill numbers.",
+                    ex);
+            }
+            finally
+            {
+                loading = false;
+            }
         }
 
         private void LoadPayments()
         {
             try
             {
-                using (SqlConnection con = DatabaseConnection.GetConnection())
-                {
-                    string query = @"
-                        SELECT
-                            PaymentID,
-                            BillNo,
-                            AmountPaid,
-                            PaymentMethod,
-                            PaymentDate
-                        FROM Payment_Records
-                        ORDER BY PaymentID DESC";
+                DataTable dt = Db.GetTable(@"
+                    SELECT
+                        pay.PaymentID,
+                        pay.BillNo,
+                        p.PatientName,
+                        pay.AmountPaid,
+                        pay.PaymentMethod,
+                        pay.PaymentDate,
+                        pay.BalanceAfter,
+                        pay.AgreementName
+                    FROM Payment_Records pay
+                    INNER JOIN Bill_Records b
+                        ON b.BillNo = pay.BillNo
+                    INNER JOIN Admission_Records a
+                        ON a.AdmissionID = b.AdmissionID
+                    INNER JOIN Patient_Records p
+                        ON p.PatientID = a.PatientID
+                    ORDER BY pay.PaymentID DESC");
 
-                    SqlDataAdapter da = new SqlDataAdapter(query, con);
-
-                    DataTable dt = new DataTable();
-                    da.Fill(dt);
-
-                    dgvPayments.DataSource = dt;
-
-                    dgvPayments.AutoSizeColumnsMode =
-                        DataGridViewAutoSizeColumnsMode.Fill;
-
-                    dgvPayments.SelectionMode =
-                        DataGridViewSelectionMode.FullRowSelect;
-
-                    dgvPayments.ReadOnly = true;
-                    dgvPayments.AllowUserToAddRows = false;
-                }
+                UiHelper.BindGrid(dgvPayments, dt);
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
-                    "Unable to load payment records:\n" + ex.Message,
-                    "Database Error"
-                );
+                UiHelper.ShowError(
+                    "Unable to load payment records.",
+                    ex);
             }
         }
 
-        private void btnCheckBill_Click(object sender, EventArgs e)
+        private bool TryGetSelectedBill(out int billNo)
         {
-            CheckBill();
+            billNo = 0;
+
+            if (cmbBillNo.SelectedIndex == -1)
+                return false;
+
+            return int.TryParse(
+                Convert.ToString(cmbBillNo.SelectedValue),
+                out billNo);
         }
 
-        private void CheckBill()
+        private void cmbBillNo_SelectedIndexChanged(
+            object sender,
+            EventArgs e)
         {
-            if (cmbBillNo.SelectedIndex == -1 ||
-                cmbBillNo.SelectedValue == null ||
-                cmbBillNo.SelectedValue is DataRowView)
-            {
-                MessageBox.Show("Please select a Bill Number.");
+            if (loading)
                 return;
-            }
+
+            if (cmbBillNo.SelectedIndex == -1)
+                ClearBillInformation();
+            else
+                LoadBillDetails();
+        }
+
+        private void LoadBillDetails()
+        {
+            int billNo;
+
+            if (!TryGetSelectedBill(out billNo))
+                return;
 
             try
             {
-                int billNo = Convert.ToInt32(cmbBillNo.SelectedValue);
+                DataTable dt = Db.GetTable(@"
+                    SELECT
+                        p.PatientName,
+                        b.TotalAmount,
+                        b.AmountPaid,
+                        b.DiscountType,
+                        b.DiscountAmount
+                    FROM Bill_Records b
+                    INNER JOIN Admission_Records a
+                        ON a.AdmissionID = b.AdmissionID
+                    INNER JOIN Patient_Records p
+                        ON p.PatientID = a.PatientID
+                    WHERE b.BillNo = @b",
+                    Db.P("@b", billNo));
 
-                using (SqlConnection con = DatabaseConnection.GetConnection())
+                if (dt.Rows.Count == 0)
                 {
-                    string query = @"
-                        SELECT
-                            p.PatientName,
-                            b.TotalAmount,
-                            b.AmountPaid,
-                            b.Balance
-                        FROM Bill_Records b
-                        INNER JOIN Patient_Records p
-                            ON b.PatientID = p.PatientID
-                        WHERE b.BillNo = @bill";
-
-                    using (SqlCommand cmd = new SqlCommand(query, con))
-                    {
-                        cmd.Parameters.Add("@bill", SqlDbType.Int).Value = billNo;
-
-                        con.Open();
-
-                        using (SqlDataReader reader = cmd.ExecuteReader())
-                        {
-                            if (!reader.Read())
-                            {
-                                MessageBox.Show("Bill number not found.");
-                                ClearBillInformation();
-                                return;
-                            }
-
-                            decimal total = Convert.ToDecimal(reader["TotalAmount"]);
-
-                            decimal paid = reader["AmountPaid"] == DBNull.Value
-                                ? 0
-                                : Convert.ToDecimal(reader["AmountPaid"]);
-
-                            decimal balance = reader["Balance"] == DBNull.Value
-                                ? total - paid
-                                : Convert.ToDecimal(reader["Balance"]);
-
-                            txtPatientName.Text =
-                                Convert.ToString(reader["PatientName"]);
-
-                            txtTotalBill.Text = total.ToString("0.00");
-                            txtAlreadyPaid.Text = paid.ToString("0.00");
-                            txtBalance.Text = balance.ToString("0.00");
-                        }
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(
-                    "Unable to retrieve bill:\n" + ex.Message,
-                    "Database Error"
-                );
-            }
-        }
-
-        private void btnProcessPayment_Click(object sender, EventArgs e)
-        {
-            if (cmbBillNo.SelectedIndex == -1 ||
-                cmbBillNo.SelectedValue == null ||
-                cmbBillNo.SelectedValue is DataRowView ||
-                !decimal.TryParse(txtAmountPaid.Text, out decimal amount) ||
-                amount <= 0 ||
-                cmbPaymentMethod.SelectedIndex == -1)
-            {
-                MessageBox.Show(
-                    "Please select a valid Bill Number, enter Amount Paid, and select Payment Method."
-                );
-                return;
-            }
-
-            int billNo = Convert.ToInt32(cmbBillNo.SelectedValue);
-            int newPaymentID = 0;
-
-            try
-            {
-                using (SqlConnection con = DatabaseConnection.GetConnection())
-                {
-                    con.Open();
-
-                    using (SqlTransaction transaction = con.BeginTransaction())
-                    {
-                        try
-                        {
-                            decimal total;
-                            decimal paid;
-
-                            string checkQuery = @"
-                                SELECT TotalAmount, AmountPaid
-                                FROM Bill_Records WITH (UPDLOCK, HOLDLOCK)
-                                WHERE BillNo = @bill";
-
-                            using (SqlCommand check = new SqlCommand(
-                                checkQuery, con, transaction))
-                            {
-                                check.Parameters.Add(
-                                    "@bill", SqlDbType.Int).Value = billNo;
-
-                                using (SqlDataReader reader = check.ExecuteReader())
-                                {
-                                    if (!reader.Read())
-                                    {
-                                        throw new Exception("Bill Number not found.");
-                                    }
-
-                                    total = Convert.ToDecimal(reader["TotalAmount"]);
-
-                                    paid = reader["AmountPaid"] == DBNull.Value
-                                        ? 0
-                                        : Convert.ToDecimal(reader["AmountPaid"]);
-                                }
-                            }
-
-                            decimal balance = total - paid;
-
-                            if (balance <= 0)
-                            {
-                                throw new Exception(
-                                    "This bill is already fully paid."
-                                );
-                            }
-
-                            if (amount > balance)
-                            {
-                                throw new Exception(
-                                    "Payment exceeds the remaining balance.\n" +
-                                    "Remaining Balance: " +
-                                    balance.ToString("0.00")
-                                );
-                            }
-
-                            string insertQuery = @"
-                                INSERT INTO Payment_Records
-                                (BillNo, AmountPaid, PaymentMethod)
-                                OUTPUT INSERTED.PaymentID
-                                VALUES
-                                (@bill, @amount, @method)";
-
-                            using (SqlCommand insert = new SqlCommand(
-                                insertQuery, con, transaction))
-                            {
-                                insert.Parameters.Add(
-                                    "@bill", SqlDbType.Int).Value = billNo;
-
-                                SqlParameter amountParam =
-                                    insert.Parameters.Add(
-                                        "@amount", SqlDbType.Decimal);
-
-                                amountParam.Precision = 10;
-                                amountParam.Scale = 2;
-                                amountParam.Value = amount;
-
-                                insert.Parameters.Add(
-                                    "@method", SqlDbType.VarChar, 50).Value =
-                                    cmbPaymentMethod.Text;
-
-                                newPaymentID = Convert.ToInt32(
-                                    insert.ExecuteScalar()
-                                );
-                            }
-
-                            string updateQuery = @"
-                                UPDATE Bill_Records
-                                SET
-                                    AmountPaid = ISNULL(AmountPaid, 0) + @amount,
-                                    Balance = TotalAmount -
-                                        (ISNULL(AmountPaid, 0) + @amount),
-                                    BillStatus = CASE
-                                        WHEN ISNULL(AmountPaid, 0) + @amount >= TotalAmount
-                                            THEN 'Paid'
-                                        ELSE 'Partially Paid'
-                                    END
-                                WHERE BillNo = @bill";
-
-                            using (SqlCommand update = new SqlCommand(
-                                updateQuery, con, transaction))
-                            {
-                                SqlParameter amountParam =
-                                    update.Parameters.Add(
-                                        "@amount", SqlDbType.Decimal);
-
-                                amountParam.Precision = 10;
-                                amountParam.Scale = 2;
-                                amountParam.Value = amount;
-
-                                update.Parameters.Add(
-                                    "@bill", SqlDbType.Int).Value = billNo;
-
-                                update.ExecuteNonQuery();
-                            }
-
-                            transaction.Commit();
-                        }
-                        catch
-                        {
-                            transaction.Rollback();
-                            throw;
-                        }
-                    }
-                }
-
-                MessageBox.Show(
-                    "Payment processed successfully!",
-                    "Payment Successful",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Information
-                );
-
-                LoadBillNumbers();
-                SelectBillNumber(billNo);
-                LoadPayments();
-
-                txtAmountPaid.Clear();
-                cmbPaymentMethod.SelectedIndex = -1;
-
-                using (Receipt_Form receipt = new Receipt_Form(newPaymentID))
-                {
-                    receipt.ShowDialog();
-                }
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(
-                    "Payment Error:\n" + ex.Message,
-                    "Payment Failed"
-                );
-            }
-        }
-
-        private void SelectBillNumber(int billNo)
-        {
-            for (int i = 0; i < cmbBillNo.Items.Count; i++)
-            {
-                DataRowView item = cmbBillNo.Items[i] as DataRowView;
-
-                if (item != null &&
-                    Convert.ToInt32(item["BillNo"]) == billNo)
-                {
-                    cmbBillNo.SelectedIndex = i;
+                    UiHelper.Warn("Bill number not found.");
+                    ClearBillInformation();
                     return;
                 }
+
+                DataRow r = dt.Rows[0];
+
+                billTotal =
+                    Convert.ToDecimal(r["TotalAmount"]);
+
+                billPaid =
+                    Convert.ToDecimal(r["AmountPaid"]);
+
+                billStoredDiscount =
+                    Convert.ToDecimal(r["DiscountAmount"]);
+
+                billSelected = true;
+
+                txtPatientName.Text =
+                    Convert.ToString(r["PatientName"]);
+
+                txtTotalBill.Text =
+                    billTotal.ToString("N2");
+
+                txtAlreadyPaid.Text =
+                    billPaid.ToString("N2");
+
+                loading = true;
+
+                UiHelper.SelectItem(
+                    cmbDiscount,
+                    Convert.ToString(r["DiscountType"]));
+
+                cmbDiscount.Enabled = (billPaid == 0);
+
+                loading = false;
+
+                UpdateAmounts();
+            }
+            catch (Exception ex)
+            {
+                UiHelper.ShowError(
+                    "Unable to retrieve the bill.",
+                    ex);
             }
         }
 
-        private void btnUpdate_Click(object sender, EventArgs e)
+        private void cmbDiscount_SelectedIndexChanged(
+            object sender,
+            EventArgs e)
         {
-            MessageBox.Show(
-                "Payment editing is disabled to preserve payment history. " +
-                "Use a controlled correction or refund process instead.",
-                "Payment Information"
-            );
+            if (loading)
+                return;
+
+            UpdateAmounts();
         }
 
-
-        private void btnDelete_Click(object sender, EventArgs e)
+        private void UpdateAmounts()
         {
-            if (dgvPayments.CurrentRow == null)
+            if (!billSelected)
+                return;
+
+            decimal rate;
+
+            if (!discountRates.TryGetValue(
+                cmbDiscount.Text,
+                out rate))
             {
-                MessageBox.Show("Please select a payment record first.");
+                rate = 0;
+            }
+
+            decimal discount = billPaid > 0
+                ? billStoredDiscount
+                : Math.Round(
+                    billTotal * rate,
+                    2,
+                    MidpointRounding.AwayFromZero);
+
+            decimal net = billTotal - discount;
+
+            currentBalance = net - billPaid;
+
+            txtDiscountAmount.Text =
+                discount.ToString("N2");
+
+            txtDiscountedTotal.Text =
+                net.ToString("N2");
+
+            txtBalance.Text =
+                currentBalance.ToString("N2");
+
+            UpdateAgreementState();
+        }
+
+        private void txtAmountPaid_TextChanged(
+            object sender,
+            EventArgs e)
+        {
+            UpdateAgreementState();
+        }
+
+        private void chkAgreement_CheckedChanged(
+            object sender,
+            EventArgs e)
+        {
+            txtAgreementName.Enabled =
+                chkAgreement.Enabled && chkAgreement.Checked;
+
+            if (!chkAgreement.Checked)
+                txtAgreementName.Clear();
+        }
+
+        private void UpdateAgreementState()
+        {
+            decimal amount;
+
+            bool partial =
+                billSelected &&
+                decimal.TryParse(txtAmountPaid.Text, out amount) &&
+                amount > 0 &&
+                amount < currentBalance;
+
+            chkAgreement.Enabled = partial;
+
+            if (!partial)
+            {
+                chkAgreement.Checked = false;
+                txtAgreementName.Clear();
+            }
+
+            txtAgreementName.Enabled =
+                partial && chkAgreement.Checked;
+        }
+
+        private void btnProcessPayment_Click(
+            object sender,
+            EventArgs e)
+        {
+            int billNo;
+
+            if (!TryGetSelectedBill(out billNo) ||
+                !billSelected)
+            {
+                UiHelper.Warn("Please select a Bill No.");
+                return;
+            }
+
+            decimal amount;
+
+            if (!decimal.TryParse(
+                txtAmountPaid.Text,
+                out amount) ||
+                amount <= 0)
+            {
+                UiHelper.Warn(
+                    "Please enter the cash amount received.");
+
+                txtAmountPaid.Focus();
+                return;
+            }
+
+            if (Math.Round(amount, 2) != amount)
+            {
+                UiHelper.Warn(
+                    "The cash amount can have at most 2 decimal places.");
+
+                return;
+            }
+
+            if (currentBalance <= 0)
+            {
+                UiHelper.Warn(
+                    "This bill is already fully paid.");
+
+                return;
+            }
+
+            if (amount > currentBalance)
+            {
+                UiHelper.Warn(
+                    "The cash amount exceeds the remaining balance of " +
+                    UiHelper.Money(currentBalance) + ".");
+
+                return;
+            }
+
+            string agreement = null;
+
+            if (amount < currentBalance)
+            {
+                if (!chkAgreement.Checked ||
+                    txtAgreementName.Text.Trim().Length == 0)
+                {
+                    UiHelper.Warn(
+                        "This is a partial payment. Please tick the agreement box " +
+                        "and enter the name of the person who agrees to pay the remaining balance.");
+
+                    return;
+                }
+
+                agreement = txtAgreementName.Text.Trim();
+            }
+
+            DialogResult confirm = MessageBox.Show(
+                "Receive CASH of " +
+                UiHelper.Money(amount) +
+                " for Bill No. " + billNo + "?",
+                "Confirm Cash Payment",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question);
+
+            if (confirm != DialogResult.Yes)
+                return;
+
+            int paymentID;
+
+            try
+            {
+                object result = Db.GetScalar(
+                    @"EXEC dbo.sp_ProcessCashPayment
+                        @BillNo = @b,
+                        @Amount = @a,
+                        @DiscountType = @d,
+                        @AgreementName = @g",
+                    Db.P("@b", billNo),
+                    Db.Dec("@a", amount),
+                    Db.P("@d", cmbDiscount.Text),
+                    Db.P("@g", agreement));
+
+                paymentID = Convert.ToInt32(result);
+            }
+            catch (Exception ex)
+            {
+                UiHelper.ShowError("Payment Failed.", ex);
+                return;
+            }
+
+            txtAmountPaid.Clear();
+
+            LoadBills();
+
+            loading = true;
+            cmbBillNo.SelectedValue = billNo;
+            loading = false;
+
+            LoadBillDetails();
+            LoadPayments();
+
+            using (Receipt_Form receipt =
+                new Receipt_Form(paymentID))
+            {
+                receipt.ShowDialog();
+            }
+        }
+
+        private void btnUpdate_Click(
+            object sender,
+            EventArgs e)
+        {
+            MessageBox.Show(
+                "Payment editing is disabled to protect the cash records. " +
+                "If a payment was entered by mistake, delete it and enter the correct one.",
+                "Payment Information",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
+        }
+
+        private void btnDelete_Click(
+            object sender,
+            EventArgs e)
+        {
+            if (dgvPayments.CurrentRow == null ||
+                dgvPayments.CurrentRow.Cells["PaymentID"].Value == null)
+            {
+                UiHelper.Warn(
+                    "Please select a payment record first.");
+
                 return;
             }
 
             int paymentID = Convert.ToInt32(
-                dgvPayments.CurrentRow.Cells["PaymentID"].Value
-            );
+                dgvPayments.CurrentRow.Cells["PaymentID"].Value);
 
             int billNo = Convert.ToInt32(
-                dgvPayments.CurrentRow.Cells["BillNo"].Value
-            );
+                dgvPayments.CurrentRow.Cells["BillNo"].Value);
 
             DialogResult confirm = MessageBox.Show(
-                "Permanently delete this payment record?",
+                "Permanently delete payment #" + paymentID +
+                "?\nThe bill balance will be recalculated.",
                 "Confirm Delete",
                 MessageBoxButtons.YesNo,
-                MessageBoxIcon.Warning
-            );
+                MessageBoxIcon.Warning);
 
             if (confirm != DialogResult.Yes)
                 return;
 
             try
             {
-                using (SqlConnection con = DatabaseConnection.GetConnection())
-                {
-                    con.Open();
+                Db.Execute(
+                    "EXEC dbo.sp_DeletePayment @PaymentID = @p",
+                    Db.P("@p", paymentID));
 
-                    using (SqlTransaction transaction = con.BeginTransaction())
-                    {
-                        try
-                        {
-                            // DELETE PAYMENT
-                            string deleteQuery = @"
-                        DELETE FROM Payment_Records
-                        WHERE PaymentID = @PaymentID";
+                UiHelper.Info(
+                    "Payment deleted and the bill balance was updated.",
+                    "Success");
 
-                            using (SqlCommand cmd = new SqlCommand(
-                                deleteQuery, con, transaction))
-                            {
-                                cmd.Parameters.Add("@PaymentID", SqlDbType.Int)
-                                    .Value = paymentID;
+                LoadBills();
 
-                                int result = cmd.ExecuteNonQuery();
+                loading = true;
+                cmbBillNo.SelectedValue = billNo;
+                loading = false;
 
-                                if (result == 0)
-                                    throw new Exception("Payment record not found.");
-                            }
-
-                            // RECALCULATE BILL AMOUNT AND BALANCE
-                            string updateBill = @"
-                        DECLARE @Paid DECIMAL(18,2);
-
-                        SELECT @Paid = ISNULL(SUM(AmountPaid), 0)
-                        FROM Payment_Records
-                        WHERE BillNo = @BillNo;
-
-                        UPDATE Bill_Records
-                        SET AmountPaid = @Paid,
-                            Balance = TotalAmount - @Paid
-                        WHERE BillNo = @BillNo;";
-
-                            using (SqlCommand cmd = new SqlCommand(
-                                updateBill, con, transaction))
-                            {
-                                cmd.Parameters.Add("@BillNo", SqlDbType.Int)
-                                    .Value = billNo;
-
-                                cmd.ExecuteNonQuery();
-                            }
-
-                            transaction.Commit();
-                        }
-                        catch
-                        {
-                            transaction.Rollback();
-                            throw;
-                        }
-                    }
-                }
-
-                MessageBox.Show(
-                    "Payment permanently deleted!\nBill balance successfully updated.",
-                    "Success",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Information
-                );
-
+                LoadBillDetails();
                 LoadPayments();
-                ClearFields();
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
-                    "Delete Payment Error:\n\n" + ex.Message,
-                    "Delete Error",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Error
-                );
+                UiHelper.ShowError(
+                    "Delete Payment Error.",
+                    ex);
             }
         }
 
-
-        private void btnRefresh_Click(object sender, EventArgs e)
+        private void btnRefresh_Click(
+            object sender,
+            EventArgs e)
         {
-            LoadBillNumbers();
+            LoadDiscounts();
+            LoadBills();
             LoadPayments();
-            ClearFields();
+
+            txtAmountPaid.Clear();
         }
 
         private void dgvPayments_CellClick(
-            object sender, DataGridViewCellEventArgs e)
+            object sender,
+            DataGridViewCellEventArgs e)
         {
             if (e.RowIndex < 0)
                 return;
 
-            DataGridViewRow row = dgvPayments.Rows[e.RowIndex];
+            object value =
+                dgvPayments.Rows[e.RowIndex]
+                    .Cells["BillNo"].Value;
 
-            if (row.Cells["BillNo"].Value == DBNull.Value)
+            if (value == null || value == DBNull.Value)
                 return;
 
-            int billNo = Convert.ToInt32(row.Cells["BillNo"].Value);
-
-            SelectBillNumber(billNo);
-
-            txtAmountPaid.Clear();
-            cmbPaymentMethod.SelectedIndex = -1;
-
-            CheckBill();
+            cmbBillNo.SelectedValue =
+                Convert.ToInt32(value);
         }
 
         private void ClearBillInformation()
         {
+            billSelected = false;
+
+            billTotal = 0;
+            billPaid = 0;
+            billStoredDiscount = 0;
+            currentBalance = 0;
+
             txtPatientName.Clear();
             txtTotalBill.Clear();
             txtAlreadyPaid.Clear();
             txtBalance.Clear();
+            txtDiscountAmount.Clear();
+            txtDiscountedTotal.Clear();
+
+            chkAgreement.Checked = false;
+            chkAgreement.Enabled = false;
+
+            txtAgreementName.Clear();
+            txtAgreementName.Enabled = false;
+
+            cmbDiscount.Enabled = true;
         }
 
-        private void ClearFields()
+        private void Payment_Form_Load(
+            object sender,
+            EventArgs e)
         {
-            cmbBillNo.SelectedIndex = -1;
-            txtAmountPaid.Clear();
-            cmbPaymentMethod.SelectedIndex = -1;
-
-            ClearBillInformation();
         }
 
-        private void Payment_Form_Load(object sender, EventArgs e)
-        {
-        }
-
-        private void panel1_Paint(object sender, PaintEventArgs e)
+        private void panel1_Paint(
+            object sender,
+            PaintEventArgs e)
         {
         }
     }

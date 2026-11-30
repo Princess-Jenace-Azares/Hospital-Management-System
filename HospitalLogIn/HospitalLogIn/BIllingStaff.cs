@@ -1,5 +1,4 @@
-﻿
-using System;
+﻿using System;
 using System.Data;
 using System.Data.SqlClient;
 using System.Windows.Forms;
@@ -8,6 +7,7 @@ namespace HospitalLogIn
 {
     public partial class BIllingStaff : Form
     {
+        private bool loading = false;
         private int selectedAdmissionID = 0;
 
         public BIllingStaff()
@@ -16,589 +16,445 @@ namespace HospitalLogIn
 
             txtBillID.ReadOnly = true;
             txtPatientName.ReadOnly = true;
+            txtRoomRate.ReadOnly = true;
+            txtDaysStayed.ReadOnly = true;
+            txtRoomCharge.ReadOnly = true;
+            txtServicesTotal.ReadOnly = true;
+            txtMedicineTotal.ReadOnly = true;
+            txtAmount.ReadOnly = true;
+            txtPaymentStatus.ReadOnly = true;
 
-            // Amount must be editable
-            txtAmount.ReadOnly = false;
+            cmbAdmissionID.DropDownStyle =
+                ComboBoxStyle.DropDownList;
 
-            cmbAdmissionID.DropDownStyle = ComboBoxStyle.DropDownList;
-
-            cmbPaymentStatus.Items.Clear();
-            cmbPaymentStatus.Items.Add("Unpaid");
-            cmbPaymentStatus.Items.Add("Partially Paid");
-            cmbPaymentStatus.Items.Add("Paid");
-
-            btnAdd.Click -= btnGenerateBill_Click;
             btnAdd.Click += btnGenerateBill_Click;
-
-            btnUpdate.Click -= btnUpdate_Click;
             btnUpdate.Click += btnUpdate_Click;
-
-            btnDelete.Click -= btnDelete_Click;
             btnDelete.Click += btnDelete_Click;
-
-            btnRefresh.Click -= btnRefresh_Click;
             btnRefresh.Click += btnRefresh_Click;
 
-            cmbAdmissionID.SelectedIndexChanged -= cmbAdmissionID_SelectedIndexChanged;
-            cmbAdmissionID.SelectedIndexChanged += cmbAdmissionID_SelectedIndexChanged;
+            cmbAdmissionID.SelectedIndexChanged +=
+                cmbAdmissionID_SelectedIndexChanged;
 
-            dgvBilling.CellClick -= dgvBilling_CellClick;
             dgvBilling.CellClick += dgvBilling_CellClick;
 
             this.Shown += BIllingStaff_Shown;
         }
 
-        private void BIllingStaff_Shown(object sender, EventArgs e)
+        private void BIllingStaff_Shown(
+            object sender,
+            EventArgs e)
         {
             LoadAdmissions();
             LoadBilling();
         }
 
-        // LOAD ADMISSION IDS
         private void LoadAdmissions()
         {
             try
             {
-                using (SqlConnection con = DatabaseConnection.GetConnection())
-                {
-                    string query = @"
-                        SELECT
-                            a.AdmissionID,
-                            a.PatientID,
-                            p.PatientName
-                        FROM Admission_Records a
-                        INNER JOIN Patient_Records p
-                            ON a.PatientID = p.PatientID
-                        WHERE a.Status IN ('Admitted', 'Active')
-                        ORDER BY a.AdmissionID DESC";
+                loading = true;
 
-                    SqlDataAdapter adapter = new SqlDataAdapter(query, con);
-                    DataTable table = new DataTable();
+                DataTable dt = Db.GetTable(@"
+                    SELECT
+                        a.AdmissionID,
+                        CAST(a.AdmissionID AS VARCHAR(20))
+                            + ' - ' + p.PatientName AS AdmissionInfo
+                    FROM Admission_Records a
+                    INNER JOIN Patient_Records p
+                        ON p.PatientID = a.PatientID
+                    WHERE a.Status = 'Admitted'
+                    ORDER BY a.AdmissionID DESC");
 
-                    adapter.Fill(table);
+                cmbAdmissionID.DataSource = null;
+                cmbAdmissionID.DisplayMember = "AdmissionInfo";
+                cmbAdmissionID.ValueMember = "AdmissionID";
+                cmbAdmissionID.DataSource = dt;
+                cmbAdmissionID.SelectedIndex = -1;
 
-                    cmbAdmissionID.DataSource = null;
-                    cmbAdmissionID.DisplayMember = "AdmissionID";
-                    cmbAdmissionID.ValueMember = "AdmissionID";
-                    cmbAdmissionID.DataSource = table;
-                    cmbAdmissionID.SelectedIndex = -1;
-
-                    txtPatientName.Clear();
-                    txtBillID.Clear();
-                    txtAmount.Clear();
-
-                    selectedAdmissionID = 0;
-                }
+                ClearDetails();
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
-                    "Unable to load Admission IDs:\n" + ex.Message,
-                    "Database Error"
-                );
+                UiHelper.ShowError(
+                    "Unable to load admissions.",
+                    ex);
+            }
+            finally
+            {
+                loading = false;
             }
         }
 
-        // WHEN ADMISSION ID IS SELECTED
         private void cmbAdmissionID_SelectedIndexChanged(
-            object sender, EventArgs e)
+            object sender,
+            EventArgs e)
         {
-            if (cmbAdmissionID.SelectedIndex == -1)
+            if (loading)
                 return;
 
-            DataRowView selected =
-                cmbAdmissionID.SelectedItem as DataRowView;
+            int id;
 
-            if (selected == null)
+            if (!int.TryParse(
+                Convert.ToString(cmbAdmissionID.SelectedValue),
+                out id))
+            {
+                ClearDetails();
                 return;
+            }
 
-            selectedAdmissionID =
-                Convert.ToInt32(selected["AdmissionID"]);
-
-            txtPatientName.Text =
-                Convert.ToString(selected["PatientName"]);
-
-            LoadSelectedAdmissionBilling(selectedAdmissionID);
+            selectedAdmissionID = id;
+            ShowBilling(id);
         }
 
-        // LOAD PATIENT, EXISTING BILL NUMBER AND SERVICE TOTAL
-        private void LoadSelectedAdmissionBilling(int admissionID)
+        private void ShowBilling(int admissionID)
         {
             try
             {
-                using (SqlConnection con = DatabaseConnection.GetConnection())
+                DataTable dt = Db.GetTable(@"
+                    SELECT
+                        p.PatientName,
+                        ISNULL(rm.RatePerDay, 0) AS RoomRate,
+
+                        ISNULL(
+                            (
+                                SELECT SUM(Days)
+                                FROM dbo.fn_RoomStay(a.AdmissionID)
+                            ), 0
+                        ) AS DaysStayed,
+
+                        ISNULL(
+                            (
+                                SELECT SUM(Charge)
+                                FROM dbo.fn_RoomStay(a.AdmissionID)
+                            ), 0
+                        ) AS RoomCharge,
+
+                        ISNULL(
+                            (
+                                SELECT SUM(TotalAmount)
+                                FROM Services_Charges
+                                WHERE AdmissionID = a.AdmissionID
+                            ), 0
+                        ) AS ServicesTotal,
+
+                        ISNULL(
+                            (
+                                SELECT SUM(TotalAmount)
+                                FROM Medication_Records
+                                WHERE AdmissionID = a.AdmissionID
+                            ), 0
+                        ) AS MedicineTotal,
+
+                        b.BillNo,
+                        b.BillStatus
+
+                    FROM Admission_Records a
+                    INNER JOIN Patient_Records p
+                        ON p.PatientID = a.PatientID
+                    LEFT JOIN Rooms rm
+                        ON rm.RoomName = a.Room
+                    LEFT JOIN Bill_Records b
+                        ON b.AdmissionID = a.AdmissionID
+                    WHERE a.AdmissionID = @id",
+                    Db.P("@id", admissionID));
+
+                if (dt.Rows.Count == 0)
                 {
-                    string query = @"
-                        SELECT
-                            ISNULL(SUM(s.TotalAmount), 0) AS ServiceTotal,
-                            MAX(b.BillNo) AS BillNo,
-                            MAX(b.TotalAmount) AS ExistingAmount
-                        FROM Admission_Records a
-                        LEFT JOIN Services_Charges s
-                            ON a.AdmissionID = s.AdmissionID
-                        LEFT JOIN Bill_Records b
-                            ON a.AdmissionID = b.AdmissionID
-                        WHERE a.AdmissionID = @AdmissionID";
+                    ClearDetails();
+                    return;
+                }
 
-                    using (SqlCommand cmd = new SqlCommand(query, con))
-                    {
-                        cmd.Parameters.Add("@AdmissionID", SqlDbType.Int)
-                            .Value = admissionID;
+                DataRow r = dt.Rows[0];
 
-                        con.Open();
+                decimal room =
+                    Convert.ToDecimal(r["RoomCharge"]);
 
-                        using (SqlDataReader reader = cmd.ExecuteReader())
-                        {
-                            if (reader.Read())
-                            {
-                                if (reader["BillNo"] != DBNull.Value)
-                                {
-                                    txtBillID.Text =
-                                        reader["BillNo"].ToString();
+                decimal services =
+                    Convert.ToDecimal(r["ServicesTotal"]);
 
-                                    txtAmount.Text =
-                                        Convert.ToDecimal(reader["ExistingAmount"])
-                                        .ToString("0.00");
-                                }
-                                else
-                                {
-                                    // New bill: show calculated service charges.
-                                    // The actual BillNo is assigned when Generate Bill is clicked.
-                                    txtBillID.Clear();
+                decimal medicine =
+                    Convert.ToDecimal(r["MedicineTotal"]);
 
-                                    txtAmount.Text =
-                                        Convert.ToDecimal(reader["ServiceTotal"])
-                                        .ToString("0.00");
-                                }
-                            }
-                        }
-                    }
+                txtPatientName.Text =
+                    Convert.ToString(r["PatientName"]);
+
+                txtRoomRate.Text =
+                    Convert.ToDecimal(r["RoomRate"]).ToString("N2");
+
+                txtDaysStayed.Text =
+                    Convert.ToString(r["DaysStayed"]);
+
+                txtRoomCharge.Text =
+                    room.ToString("N2");
+
+                txtServicesTotal.Text =
+                    services.ToString("N2");
+
+                txtMedicineTotal.Text =
+                    medicine.ToString("N2");
+
+                txtAmount.Text =
+                    (room + services + medicine).ToString("N2");
+
+                if (r["BillNo"] == DBNull.Value)
+                {
+                    txtBillID.Clear();
+                    txtPaymentStatus.Text = "No bill yet";
+                }
+                else
+                {
+                    txtBillID.Text =
+                        Convert.ToString(r["BillNo"]);
+
+                    txtPaymentStatus.Text =
+                        Convert.ToString(r["BillStatus"]);
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
-                    "Unable to load billing information:\n" + ex.Message,
-                    "Database Error"
-                );
+                UiHelper.ShowError(
+                    "Unable to load billing information.",
+                    ex);
             }
         }
-
-        // LOAD BILLING RECORDS
 
         private void LoadBilling()
         {
             try
             {
-                using (SqlConnection con = DatabaseConnection.GetConnection())
-                {
-                    string query = @"
-                SELECT
-                    b.BillNo AS BillID,
-                    b.AdmissionID,
-                    b.PatientID,
-                    p.PatientName,
-                    b.TotalAmount AS Amount,
-                    b.AmountPaid,
-                    b.Balance,
-                    b.BillStatus AS PaymentStatus
-                FROM Bill_Records b
-                LEFT JOIN Patient_Records p
-                    ON b.PatientID = p.PatientID
-                ORDER BY b.BillNo DESC";
+                DataTable dt = Db.GetTable(@"
+                    SELECT
+                        b.BillNo,
+                        b.AdmissionID,
+                        p.PatientName,
+                        b.DaysStayed,
+                        b.RoomCharge,
+                        b.ServicesTotal,
+                        b.MedicineTotal,
+                        b.TotalAmount,
+                        b.DiscountAmount,
+                        b.NetAmount,
+                        b.AmountPaid,
+                        b.Balance,
+                        b.BillStatus
+                    FROM Bill_Records b
+                    INNER JOIN Admission_Records a
+                        ON a.AdmissionID = b.AdmissionID
+                    INNER JOIN Patient_Records p
+                        ON p.PatientID = a.PatientID
+                    ORDER BY b.BillNo DESC");
 
-                    SqlDataAdapter da = new SqlDataAdapter(query, con);
-                    DataTable dt = new DataTable();
-
-                    da.Fill(dt);
-
-                    dgvBilling.DataSource = null;
-                    dgvBilling.AutoGenerateColumns = true;
-                    dgvBilling.DataSource = dt;
-
-                    dgvBilling.AutoSizeColumnsMode =
-                        DataGridViewAutoSizeColumnsMode.Fill;
-
-                    dgvBilling.SelectionMode =
-                        DataGridViewSelectionMode.FullRowSelect;
-
-                    dgvBilling.ReadOnly = true;
-                    dgvBilling.AllowUserToAddRows = false;
-                    dgvBilling.MultiSelect = false;
-
-                    if (dgvBilling.Columns.Contains("PatientID"))
-                        dgvBilling.Columns["PatientID"].Visible = false;
-
-                    if (dgvBilling.Columns.Contains("AdmissionID"))
-                        dgvBilling.Columns["AdmissionID"].Visible = false;
-                }
+                UiHelper.BindGrid(dgvBilling, dt);
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Unable to load billing records:\n" + ex.Message);
+                UiHelper.ShowError(
+                    "Unable to load billing records.",
+                    ex);
             }
         }
 
+        private int RunGenerateBill(int admissionID)
+        {
+            using (SqlConnection con =
+                DatabaseConnection.GetConnection())
+            using (SqlCommand cmd =
+                new SqlCommand("dbo.sp_GenerateBill", con))
+            {
+                cmd.CommandType = CommandType.StoredProcedure;
 
-        // GENERATE BILL
-        private void btnGenerateBill_Click(object sender, EventArgs e)
+                cmd.Parameters.Add(
+                    "@AdmissionID",
+                    SqlDbType.Int).Value = admissionID;
+
+                SqlParameter bill =
+                    cmd.Parameters.Add("@BillNo", SqlDbType.Int);
+
+                bill.Direction = ParameterDirection.Output;
+
+                con.Open();
+                cmd.ExecuteNonQuery();
+
+                return Convert.ToInt32(bill.Value);
+            }
+        }
+
+        private void btnGenerateBill_Click(
+            object sender,
+            EventArgs e)
         {
             if (selectedAdmissionID == 0)
             {
-                MessageBox.Show("Please select an Admission ID.");
+                UiHelper.Warn("Please select an Admission ID.");
                 return;
             }
 
-            if (!decimal.TryParse(txtAmount.Text, out decimal amount))
+            if (txtBillID.Text.Trim().Length > 0)
             {
-                MessageBox.Show("Please enter a valid bill amount.");
-                txtAmount.Focus();
-                return;
-            }
+                UiHelper.Warn(
+                    "A bill already exists for this admission. " +
+                    "Click Update to refresh it with the latest charges.");
 
-            if (amount < 0)
-            {
-                MessageBox.Show("Amount cannot be negative.");
                 return;
             }
 
             try
             {
-                using (SqlConnection con = DatabaseConnection.GetConnection())
-                {
-                    con.Open();
+                int billNo =
+                    RunGenerateBill(selectedAdmissionID);
 
-                    using (SqlTransaction transaction = con.BeginTransaction())
-                    {
-                        try
-                        {
-                            string query = @"
-                                DECLARE @PatientID INT;
-                                DECLARE @BillNo INT;
+                ShowBilling(selectedAdmissionID);
+                LoadBilling();
 
-                                SELECT @PatientID = PatientID
-                                FROM Admission_Records
-                                WHERE AdmissionID = @AdmissionID
-                                  AND Status IN ('Admitted', 'Active');
-
-                                IF @PatientID IS NULL
-                                    THROW 50001, 'Admission not found or is not active.', 1;
-
-                                IF EXISTS (
-                                    SELECT 1
-                                    FROM Bill_Records
-                                    WHERE AdmissionID = @AdmissionID
-                                )
-                                BEGIN
-                                    SELECT @BillNo = BillNo
-                                    FROM Bill_Records
-                                    WHERE AdmissionID = @AdmissionID;
-
-                                    UPDATE Bill_Records
-                                    SET TotalAmount = @Amount,
-                                        Balance = @Amount - AmountPaid,
-                                        BillStatus =
-                                            CASE
-                                                WHEN AmountPaid >= @Amount THEN 'Paid'
-                                                WHEN AmountPaid > 0 THEN 'Partially Paid'
-                                                ELSE 'Unpaid'
-                                            END
-                                    WHERE BillNo = @BillNo;
-                                END
-                                ELSE
-                                BEGIN
-                                    INSERT INTO Bill_Records
-                                    (
-                                        AdmissionID,
-                                        PatientID,
-                                        TotalAmount,
-                                        AmountPaid,
-                                        Balance,
-                                        BillStatus
-                                    )
-                                    VALUES
-                                    (
-                                        @AdmissionID,
-                                        @PatientID,
-                                        @Amount,
-                                        0,
-                                        @Amount,
-                                        'Unpaid'
-                                    );
-
-                                    SET @BillNo = SCOPE_IDENTITY();
-                                END;
-
-                                SELECT @BillNo AS BillNo;";
-
-                            using (SqlCommand cmd =
-                                new SqlCommand(query, con, transaction))
-                            {
-                                cmd.Parameters.Add("@AdmissionID", SqlDbType.Int)
-                                    .Value = selectedAdmissionID;
-
-                                cmd.Parameters.Add("@Amount", SqlDbType.Decimal)
-                                    .Value = amount;
-
-                                cmd.Parameters["@Amount"].Precision = 10;
-                                cmd.Parameters["@Amount"].Scale = 2;
-
-                                int billNo =
-                                    Convert.ToInt32(cmd.ExecuteScalar());
-
-                                txtBillID.Text = billNo.ToString();
-                            }
-
-                            transaction.Commit();
-
-                            MessageBox.Show(
-                                "Bill generated successfully!\nBill No: " +
-                                txtBillID.Text,
-                                "Success",
-                                MessageBoxButtons.OK,
-                                MessageBoxIcon.Information
-                            );
-
-                            LoadBilling();
-                        }
-                        catch
-                        {
-                            transaction.Rollback();
-                            throw;
-                        }
-                    }
-                }
+                UiHelper.Info(
+                    "Bill generated successfully!\n" +
+                    "Bill No: " + billNo +
+                    "\nTotal: " + txtAmount.Text,
+                    "Success");
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
-                    "Unable to generate bill:\n\n" + ex.Message,
-                    "Billing Error",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Error
-                );
+                UiHelper.ShowError(
+                    "Unable to generate the bill.",
+                    ex);
             }
         }
 
-        // UPDATE BILL AMOUNT AND PAYMENT STATUS
-        private void btnUpdate_Click(object sender, EventArgs e)
+        private void btnUpdate_Click(
+            object sender,
+            EventArgs e)
         {
-            if (!int.TryParse(txtBillID.Text, out int billID))
+            if (selectedAdmissionID == 0 ||
+                txtBillID.Text.Trim().Length == 0)
             {
-                MessageBox.Show("Please select or generate a bill first.");
-                return;
-            }
+                UiHelper.Warn(
+                    "Please select an admission that already has a bill.");
 
-            if (!decimal.TryParse(txtAmount.Text, out decimal amount) ||
-                amount < 0)
-            {
-                MessageBox.Show("Please enter a valid amount.");
-                return;
-            }
-
-            if (cmbPaymentStatus.SelectedIndex == -1)
-            {
-                MessageBox.Show("Please select a payment status.");
                 return;
             }
 
             try
             {
-                using (SqlConnection con = DatabaseConnection.GetConnection())
-                {
-                    string query = @"
-                        UPDATE Bill_Records
-                        SET TotalAmount = @Amount,
-                            Balance = @Amount - AmountPaid,
-                            BillStatus = @Status
-                        WHERE BillNo = @BillNo
-                          AND @Amount >= AmountPaid";
+                RunGenerateBill(selectedAdmissionID);
 
-                    using (SqlCommand cmd = new SqlCommand(query, con))
-                    {
-                        cmd.Parameters.Add("@Amount", SqlDbType.Decimal)
-                            .Value = amount;
+                ShowBilling(selectedAdmissionID);
+                LoadBilling();
 
-                        cmd.Parameters["@Amount"].Precision = 10;
-                        cmd.Parameters["@Amount"].Scale = 2;
-
-                        cmd.Parameters.Add("@Status", SqlDbType.VarChar, 30)
-                            .Value = cmbPaymentStatus.Text;
-
-                        cmd.Parameters.Add("@BillNo", SqlDbType.Int)
-                            .Value = billID;
-
-                        con.Open();
-
-                        int result = cmd.ExecuteNonQuery();
-
-                        if (result > 0)
-                        {
-                            MessageBox.Show("Billing record updated successfully!");
-                            LoadBilling();
-                        }
-                        else
-                        {
-                            MessageBox.Show(
-                                "Update failed. The amount cannot be less than the amount already paid."
-                            );
-                        }
-                    }
-                }
+                UiHelper.Info(
+                    "Bill updated with the latest room, service and medicine charges.",
+                    "Success");
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
-                    "Update Error:\n" + ex.Message,
-                    "Database Error"
-                );
+                UiHelper.ShowError(
+                    "Unable to update the bill.",
+                    ex);
             }
         }
 
-
-        private void btnDelete_Click(object sender, EventArgs e)
+        private void btnDelete_Click(
+            object sender,
+            EventArgs e)
         {
-            if (!int.TryParse(txtBillID.Text, out int billNo))
+            int billNo;
+
+            if (!int.TryParse(txtBillID.Text, out billNo))
             {
-                MessageBox.Show("Please select a bill first.");
+                UiHelper.Warn("Please select a bill first.");
                 return;
             }
 
             DialogResult confirm = MessageBox.Show(
-                "Permanently delete this bill and all its payment records?\n\n" +
-                "This action cannot be undone.",
+                "Permanently delete this bill?\n\nThis cannot be undone.",
                 "Confirm Delete",
                 MessageBoxButtons.YesNo,
-                MessageBoxIcon.Warning
-            );
+                MessageBoxIcon.Warning);
 
             if (confirm != DialogResult.Yes)
                 return;
 
             try
             {
-                using (SqlConnection con = DatabaseConnection.GetConnection())
+                int rows = Db.Execute(
+                    @"DELETE FROM Bill_Records
+                      WHERE BillNo = @b
+                        AND AmountPaid = 0",
+                    Db.P("@b", billNo));
+
+                if (rows == 0)
                 {
-                    con.Open();
+                    UiHelper.Warn(
+                        "This bill cannot be deleted because cash payments " +
+                        "were already received for it (or it was not found).");
 
-                    using (SqlTransaction transaction = con.BeginTransaction())
-                    {
-                        try
-                        {
-                            // 1. Delete payments linked to this bill
-                            string deletePayments = @"
-                        DELETE FROM Payment_Records
-                        WHERE BillNo = @BillNo";
-
-                            using (SqlCommand cmd = new SqlCommand(
-                                deletePayments, con, transaction))
-                            {
-                                cmd.Parameters.Add("@BillNo", SqlDbType.Int)
-                                    .Value = billNo;
-
-                                cmd.ExecuteNonQuery();
-                            }
-
-                            // 2. Delete the bill
-                            string deleteBill = @"
-                        DELETE FROM Bill_Records
-                        WHERE BillNo = @BillNo";
-
-                            using (SqlCommand cmd = new SqlCommand(
-                                deleteBill, con, transaction))
-                            {
-                                cmd.Parameters.Add("@BillNo", SqlDbType.Int)
-                                    .Value = billNo;
-
-                                int result = cmd.ExecuteNonQuery();
-
-                                if (result == 0)
-                                    throw new Exception("Bill record not found.");
-                            }
-
-                            transaction.Commit();
-                        }
-                        catch
-                        {
-                            transaction.Rollback();
-                            throw;
-                        }
-                    }
+                    return;
                 }
 
-                MessageBox.Show(
-                    "Bill and its payment records permanently deleted!",
-                    "Success",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Information
-                );
+                UiHelper.Info("Bill deleted.", "Success");
 
+                LoadAdmissions();
                 LoadBilling();
-                ClearFields();
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
-                    "Delete Billing Error:\n\n" + ex.Message,
-                    "Delete Error",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Error
-                );
+                UiHelper.ShowError(
+                    "Delete Billing Error.",
+                    ex);
             }
         }
 
-        private void btnRefresh_Click(object sender, EventArgs e)
+        private void btnRefresh_Click(
+            object sender,
+            EventArgs e)
         {
             LoadAdmissions();
             LoadBilling();
         }
 
-        // SELECT BILL FROM DATAGRIDVIEW
         private void dgvBilling_CellClick(
-            object sender, DataGridViewCellEventArgs e)
+            object sender,
+            DataGridViewCellEventArgs e)
         {
             if (e.RowIndex < 0)
                 return;
 
-            DataGridViewRow row = dgvBilling.Rows[e.RowIndex];
+            int admissionID = Convert.ToInt32(
+                dgvBilling.Rows[e.RowIndex]
+                    .Cells["AdmissionID"].Value);
 
-            txtBillID.Text =
-                Convert.ToString(row.Cells["BillID"].Value);
+            selectedAdmissionID = admissionID;
 
-            txtPatientName.Text =
-                Convert.ToString(row.Cells["PatientName"].Value);
+            loading = true;
+            cmbAdmissionID.SelectedValue = admissionID;
+            loading = false;
 
-            txtAmount.Text =
-                Convert.ToDecimal(row.Cells["Amount"].Value)
-                .ToString("0.00");
-
-            cmbPaymentStatus.Text =
-                Convert.ToString(row.Cells["PaymentStatus"].Value);
-
-            selectedAdmissionID =
-                Convert.ToInt32(row.Cells["AdmissionID"].Value);
-
-            cmbAdmissionID.SelectedValue = selectedAdmissionID;
+            ShowBilling(admissionID);
         }
 
-        // CLEAR FIELDS
-        private void ClearFields()
+        private void ClearDetails()
         {
+            selectedAdmissionID = 0;
+
             txtBillID.Clear();
             txtPatientName.Clear();
+            txtRoomRate.Clear();
+            txtDaysStayed.Clear();
+            txtRoomCharge.Clear();
+            txtServicesTotal.Clear();
+            txtMedicineTotal.Clear();
             txtAmount.Clear();
-
-            cmbAdmissionID.SelectedIndex = -1;
-            cmbPaymentStatus.SelectedIndex = -1;
-
-            selectedAdmissionID = 0;
+            txtPaymentStatus.Clear();
         }
 
-        private void BIllingStaff_Load(object sender, EventArgs e)
+        private void BIllingStaff_Load(
+            object sender,
+            EventArgs e)
         {
         }
 
-        private void panel1_Paint(object sender, PaintEventArgs e)
+        private void panel1_Paint(
+            object sender,
+            PaintEventArgs e)
         {
         }
     }

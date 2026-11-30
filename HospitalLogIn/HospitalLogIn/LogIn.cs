@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Data;
+using System.Data.SqlClient;
 using System.Windows.Forms;
 
 namespace HospitalLogIn
@@ -10,91 +12,111 @@ namespace HospitalLogIn
             InitializeComponent();
 
             txtPassword.PasswordChar = '*';
-
-            // Prevent duplicate event connections
-            btnLogin.Click -= btnLogin_Click;
-            btnLogin.Click += btnLogin_Click;
+            this.AcceptButton = btnLogin;
         }
 
         private void btnLogin_Click(object sender, EventArgs e)
         {
             string username = txtUsername.Text.Trim();
             string password = txtPassword.Text;
-            string role = "";
 
-            // Check selected role
-            if (rdoAdmin.Checked)
+            if (username.Length == 0 || password.Length == 0)
             {
-                role = "Admin";
-            }
-            else if (rdoBillingStaff.Checked)
-            {
-                role = "Billing";
-            }
-            else if (rdoCashier.Checked)
-            {
-                role = "Cashier";
-            }
-            else
-            {
-                MessageBox.Show("Please select your role.");
+                MessageBox.Show(
+                    "Please enter your username and password.",
+                    "Login",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+
                 return;
             }
 
-            // Validate login credentials
-            bool valid = false;
+            string role;
 
-            if (role == "Admin" &&
-                username == "admin" &&
-                password == "admin123")
+            try
             {
-                valid = true;
+                SqlParameter user =
+                    new SqlParameter("@u", SqlDbType.VarChar, 50);
+
+                user.Value = username;
+
+                SqlParameter pass =
+                    new SqlParameter("@p", SqlDbType.VarChar, 100);
+
+                pass.Value = password;
+
+                object result = Db.GetScalar(
+                    "SELECT Role FROM Users " +
+                    "WHERE Username = @u " +
+                    "AND PasswordHash = HASHBYTES('SHA2_256', @p)",
+                    user,
+                    pass);
+
+                role = result == null
+                    ? null
+                    : Convert.ToString(result);
             }
-            else if (role == "Billing" &&
-                     username == "billing" &&
-                     password == "billing123")
+            catch (Exception ex)
             {
-                valid = true;
-            }
-            else if (role == "Cashier" &&
-                     username == "cashier" &&
-                     password == "cashier123")
-            {
-                valid = true;
+                MessageBox.Show(
+                    "Unable to connect to the database:\n" + ex.Message,
+                    "Database Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+
+                return;
             }
 
-            if (valid)
+            if (role == null)
             {
-                try
+                MessageBox.Show(
+                    "Invalid username or password.",
+                    "Login Failed",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+
+                txtPassword.Clear();
+                txtPassword.Focus();
+
+                return;
+            }
+
+            bool loggedOut = false;
+
+            this.Hide();
+
+            try
+            {
+                using (LandingPage landing = new LandingPage(role))
                 {
-                    LandingPage landing = new LandingPage(role);
-
-                    this.Hide();
-
                     landing.ShowDialog();
-
-                    this.Close();
+                    loggedOut = landing.LoggedOut;
                 }
-                catch (Exception ex)
-                {
-                    this.Show();
+            }
+            catch (Exception ex)
+            {
+                this.Show();
 
-                    MessageBox.Show(
-                        "Unable to open the Landing Page:\n" + ex.Message,
-                        "Error",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Error
-                    );
-                }
+                MessageBox.Show(
+                    "Unable to open the Landing Page:\n" + ex.Message,
+                    "Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+
+                return;
+            }
+
+            if (loggedOut)
+            {
+                txtUsername.Clear();
+                txtPassword.Clear();
+
+                this.Show();
+                txtUsername.Focus();
             }
             else
             {
-                MessageBox.Show(
-                    "Invalid username, password, or role.",
-                    "Login Failed",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning
-                );
+                this.Close();
             }
         }
 

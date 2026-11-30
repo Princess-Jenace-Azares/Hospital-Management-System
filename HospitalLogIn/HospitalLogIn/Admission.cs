@@ -1,81 +1,129 @@
 ﻿using System;
 using System.Data;
-using System.Data.SqlClient;
 using System.Windows.Forms;
 
 namespace HospitalLogIn
 {
     public partial class Attendant__Nurse_Dashboard : Form
     {
+        private bool loading = false;
+        private string selectedRoom = null;
+        private string selectedStatus = null;
 
         public Attendant__Nurse_Dashboard()
         {
             InitializeComponent();
 
-            cmbRoom.Items.Clear();
-            cmbRoom.Items.AddRange(new object[]
+            txtAdmissionID.ReadOnly = true;
+            txtPatientID.ReadOnly = true;
+            txtBloodType.ReadOnly = true;
+            txtAllergy.ReadOnly = true;
+            txtHeight.ReadOnly = true;
+
+            cmbPatientName.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbRoom.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbDoctor.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbNurse.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbConsciousness.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbServices.DropDownStyle = ComboBoxStyle.DropDownList;
+
+            cmbConsciousness.Items.Clear();
+            cmbConsciousness.Items.AddRange(new object[]
             {
-    "Room 101",
-    "Room 102",
-    "Room 103",
-    "Room 104",
-    "Room 105"
+                "Conscious",
+                "Semi-conscious",
+                "Unconscious"
             });
 
-            cmbStatus.Items.Clear();
-            cmbStatus.Items.AddRange(new object[]
-            {
-    "Admitted",
-    "Discharged",
-    "Cancelled"
-            });
-
-
-            cmbPatientName.SelectedIndexChanged +=
-    cmbPatientName_SelectedIndexChanged;
+            dtpAdmissionDate.MaxDate = DateTime.Today;
+            lblRoomAvailability.Text = "";
 
             btnAdd.Click += btnAdd_Click;
             btnUpdate.Click += btnUpdate_Click;
             btnDelete.Click += btnDelete_Click;
             btnRefresh.Click += btnRefresh_Click;
-            dgvAdmission.CellClick += dgvAdmissions_CellClick;
+            btnRoomSearch.Click += btnRoomSearch_Click;
 
+            cmbPatientName.SelectedIndexChanged +=
+                cmbPatientName_SelectedIndexChanged;
 
+            cmbRoom.SelectedIndexChanged +=
+                cmbRoom_SelectedIndexChanged;
+
+            dgvAdmission.CellClick += dgvAdmission_CellClick;
 
             this.Shown += Attendant__Nurse_Dashboard_Shown;
         }
 
-        private void Attendant__Nurse_Dashboard_Shown(object sender, EventArgs e)
+        private void Attendant__Nurse_Dashboard_Shown(
+            object sender,
+            EventArgs e)
         {
-            LoadPatientNames();
+            LoadLookups();
             LoadAdmissions();
         }
 
+        private static void Bind(
+            ComboBox box,
+            DataTable table,
+            string display,
+            string value)
+        {
+            box.DataSource = null;
+            box.DisplayMember = display;
+            box.ValueMember = value;
+            box.DataSource = table;
+            box.SelectedIndex = -1;
+        }
 
-        private void LoadPatientNames()
+        private void LoadLookups()
         {
             try
             {
-                using (SqlConnection con = DatabaseConnection.GetConnection())
-                {
-                    string query = @"
-                SELECT PatientID, PatientName
-                FROM Patient_Records
-                ORDER BY PatientName";
+                loading = true;
 
-                    SqlDataAdapter da = new SqlDataAdapter(query, con);
-                    DataTable dt = new DataTable();
-                    da.Fill(dt);
+                Bind(
+                    cmbPatientName,
+                    Db.GetTable(
+                        "SELECT PatientID, PatientName FROM Patient_Records ORDER BY PatientName"),
+                    "PatientName",
+                    "PatientID");
 
-                    cmbPatientName.DataSource = dt;
-                    cmbPatientName.DisplayMember = "PatientName";
-                    cmbPatientName.ValueMember = "PatientID";
-                    cmbPatientName.SelectedIndex = -1;
-                }
+                Bind(
+                    cmbDoctor,
+                    Db.GetTable(
+                        "SELECT DoctorID, DoctorName FROM Doctors ORDER BY DoctorName"),
+                    "DoctorName",
+                    "DoctorID");
+
+                Bind(
+                    cmbNurse,
+                    Db.GetTable(
+                        "SELECT NurseID, NurseName FROM Nurses ORDER BY NurseName"),
+                    "NurseName",
+                    "NurseID");
+
+                Bind(
+                    cmbRoom,
+                    Db.GetTable(
+                        "SELECT RoomName, Display FROM vw_RoomAvailability ORDER BY RoomName"),
+                    "Display",
+                    "RoomName");
+
+                Bind(
+                    cmbServices,
+                    Db.GetTable(
+                        "SELECT ServiceName FROM Service_Catalog ORDER BY ServiceName"),
+                    "ServiceName",
+                    "ServiceName");
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Unable to load patients: " + ex.Message);
+                UiHelper.ShowError("Unable to load the lists.", ex);
+            }
+            finally
+            {
+                loading = false;
             }
         }
 
@@ -83,147 +131,396 @@ namespace HospitalLogIn
         {
             try
             {
-                using (SqlConnection con = DatabaseConnection.GetConnection())
-                {
-                    string query = "SELECT * FROM Admission_Records";
+                DataTable table = Db.GetTable(@"
+                    SELECT
+                        a.AdmissionID,
+                        a.PatientID,
+                        p.PatientName,
+                        a.AdmissionDate,
+                        a.Room,
+                        d.DoctorName AS Doctor,
+                        n.NurseName AS Nurse,
+                        a.Consciousness,
+                        a.ReasonOfAdmission,
+                        a.Status,
+                        a.DoctorID,
+                        a.NurseID
+                    FROM Admission_Records a
+                    INNER JOIN Patient_Records p
+                        ON p.PatientID = a.PatientID
+                    LEFT JOIN Doctors d
+                        ON d.DoctorID = a.DoctorID
+                    LEFT JOIN Nurses n
+                        ON n.NurseID = a.NurseID
+                    ORDER BY a.AdmissionID DESC");
 
-                    SqlDataAdapter da = new SqlDataAdapter(query, con);
-                    DataTable dt = new DataTable();
+                UiHelper.BindGrid(dgvAdmission, table);
 
-                    da.Fill(dt);
-
-                    dgvAdmission.DataSource = null;
-                    dgvAdmission.AutoGenerateColumns = true;
-                    dgvAdmission.DataSource = dt;
-                    dgvAdmission.AutoSizeColumnsMode =
-                        DataGridViewAutoSizeColumnsMode.Fill;
-                    dgvAdmission.ReadOnly = true;
-                    dgvAdmission.AllowUserToAddRows = false;
-                }
+                dgvAdmission.Columns["DoctorID"].Visible = false;
+                dgvAdmission.Columns["NurseID"].Visible = false;
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
-                    "Unable to load admission records.\n" + ex.Message,
-                    "Database Error"
-                );
+                UiHelper.ShowError(
+                    "Unable to load admission records.",
+                    ex);
             }
         }
 
-
-        private void btnAdd_Click(object sender, EventArgs e)
+        private void cmbPatientName_SelectedIndexChanged(
+            object sender,
+            EventArgs e)
         {
-            if (cmbPatientName.SelectedValue == null ||
-                !int.TryParse(
-                    Convert.ToString(cmbPatientName.SelectedValue),
-                    out int patientID) ||
-                string.IsNullOrWhiteSpace(cmbRoom.Text) ||
-                string.IsNullOrWhiteSpace(cmbStatus.Text))
-            {
-                MessageBox.Show("Please complete all admission information.");
+            if (loading)
                 return;
-            }
 
-            if (dtpAdmissionDate.Value.Date > DateTime.Today)
+            int patientID;
+
+            if (!int.TryParse(
+                Convert.ToString(cmbPatientName.SelectedValue),
+                out patientID))
             {
-                MessageBox.Show("Admission date cannot be in the future.");
+                txtPatientID.Clear();
+                txtBloodType.Clear();
+                txtAllergy.Clear();
+                txtHeight.Clear();
                 return;
             }
 
             try
             {
-                using (SqlConnection con = DatabaseConnection.GetConnection())
+                DataTable dt = Db.GetTable(
+                    @"SELECT PatientID, BloodType, Allergy, Height
+                      FROM Patient_Records
+                      WHERE PatientID = @id",
+                    Db.P("@id", patientID));
+
+                if (dt.Rows.Count == 0)
+                    return;
+
+                DataRow r = dt.Rows[0];
+
+                txtPatientID.Text =
+                    Convert.ToString(r["PatientID"]);
+
+                txtBloodType.Text =
+                    Convert.ToString(r["BloodType"]);
+
+                txtAllergy.Text =
+                    Convert.ToString(r["Allergy"]);
+
+                txtHeight.Text =
+                    r["Height"] == DBNull.Value
+                    ? ""
+                    : Convert.ToDecimal(r["Height"]).ToString("0.##");
+            }
+            catch (Exception ex)
+            {
+                UiHelper.ShowError(
+                    "Unable to load patient information.",
+                    ex);
+            }
+        }
+
+        private void cmbRoom_SelectedIndexChanged(
+            object sender,
+            EventArgs e)
+        {
+            if (loading)
+                return;
+
+            if (cmbRoom.SelectedIndex == -1)
+            {
+                lblRoomAvailability.Text = "";
+                return;
+            }
+
+            try
+            {
+                DataTable dt = Db.GetTable(
+                    @"SELECT RatePerDay, Available, Capacity
+                      FROM vw_RoomAvailability
+                      WHERE RoomName = @r",
+                    Db.P("@r", Convert.ToString(cmbRoom.SelectedValue)));
+
+                if (dt.Rows.Count == 0)
+                    return;
+
+                DataRow r = dt.Rows[0];
+
+                int available = Convert.ToInt32(r["Available"]);
+
+                lblRoomAvailability.Text =
+                    (available > 0 ? "Available: " : "FULL: ") +
+                    available + " of " + r["Capacity"] +
+                    " beds  |  " +
+                    UiHelper.Money(Convert.ToDecimal(r["RatePerDay"])) +
+                    " per day";
+            }
+            catch (Exception ex)
+            {
+                UiHelper.ShowError("Unable to check the room.", ex);
+            }
+        }
+
+        private void btnRoomSearch_Click(
+            object sender,
+            EventArgs e)
+        {
+            string term = txtRoomSearch.Text.Trim();
+
+            if (term.Length == 0)
+            {
+                UiHelper.Warn(
+                    "Type a room name or room type (for example: 104 or Private) to search.");
+
+                return;
+            }
+
+            try
+            {
+                DataTable dt = Db.GetTable(@"
+                    SELECT TOP 1 RoomName
+                    FROM vw_RoomAvailability
+                    WHERE RoomName LIKE @t
+                       OR RoomType LIKE @t
+                    ORDER BY
+                        CASE WHEN Available > 0 THEN 0 ELSE 1 END,
+                        RoomName",
+                    Db.P("@t", "%" + term + "%"));
+
+                if (dt.Rows.Count == 0)
                 {
-                    string check = @"
-                SELECT COUNT(*)
-                FROM Admission_Records
-                WHERE PatientID = @id
-                  AND Status = 'Admitted'";
+                    lblRoomAvailability.Text =
+                        "No room matches \"" + term + "\".";
 
-                    con.Open();
-
-                    using (SqlCommand checkCmd = new SqlCommand(check, con))
-                    {
-                        checkCmd.Parameters.Add("@id", SqlDbType.Int).Value = patientID;
-
-                        if ((int)checkCmd.ExecuteScalar() > 0)
-                        {
-                            MessageBox.Show(
-                                "This patient already has an active admission.");
-                            return;
-                        }
-                    }
-
-                    string query = @"
-                INSERT INTO Admission_Records
-                (PatientID, AdmissionDate, PatientName, Room, Status)
-                SELECT @id, @date, PatientName, @room, 'Admitted'
-                FROM Patient_Records
-                WHERE PatientID = @id";
-
-                    using (SqlCommand cmd = new SqlCommand(query, con))
-                    {
-                        cmd.Parameters.Add("@id", SqlDbType.Int).Value = patientID;
-                        cmd.Parameters.Add("@date", SqlDbType.Date).Value =
-                            dtpAdmissionDate.Value.Date;
-                        cmd.Parameters.Add("@room", SqlDbType.VarChar, 50).Value =
-                            cmbRoom.Text;
-
-                        int result = cmd.ExecuteNonQuery();
-
-                        if (result == 0)
-                        {
-                            MessageBox.Show("Patient record not found.");
-                            return;
-                        }
-                    }
+                    return;
                 }
 
-                MessageBox.Show("Admission added successfully!");
+                cmbRoom.SelectedValue =
+                    Convert.ToString(dt.Rows[0]["RoomName"]);
+            }
+            catch (Exception ex)
+            {
+                UiHelper.ShowError("Room search error.", ex);
+            }
+        }
+
+        private bool ValidateForm()
+        {
+            if (cmbRoom.SelectedIndex == -1 ||
+                cmbDoctor.SelectedIndex == -1 ||
+                cmbNurse.SelectedIndex == -1 ||
+                cmbConsciousness.SelectedIndex == -1 ||
+                txtReasonOfAdmission.Text.Trim().Length == 0)
+            {
+                UiHelper.Warn(
+                    "Please select the room, doctor, nurse and consciousness, and enter the reason of admission.");
+
+                return false;
+            }
+
+            if (dtpAdmissionDate.Value.Date > DateTime.Today)
+            {
+                UiHelper.Warn(
+                    "Admission date cannot be in the future.");
+
+                return false;
+            }
+
+            return true;
+        }
+
+        private void btnAdd_Click(object sender, EventArgs e)
+        {
+            int patientID;
+
+            if (!int.TryParse(
+                Convert.ToString(cmbPatientName.SelectedValue),
+                out patientID))
+            {
+                UiHelper.Warn("Please select a patient.");
+                return;
+            }
+
+            if (!ValidateForm())
+                return;
+
+            string room =
+                Convert.ToString(cmbRoom.SelectedValue);
+
+            try
+            {
+                object active = Db.GetScalar(
+                    @"SELECT COUNT(*)
+                      FROM Admission_Records
+                      WHERE PatientID = @id
+                        AND Status = 'Admitted'",
+                    Db.P("@id", patientID));
+
+                if (Convert.ToInt32(active) > 0)
+                {
+                    UiHelper.Warn(
+                        "This patient already has an active admission.");
+
+                    return;
+                }
+
+                object free = Db.GetScalar(
+                    @"SELECT Available
+                      FROM vw_RoomAvailability
+                      WHERE RoomName = @r",
+                    Db.P("@r", room));
+
+                if (free == null || Convert.ToInt32(free) <= 0)
+                {
+                    UiHelper.Warn(
+                        "That room has no available beds. Please choose another room.");
+
+                    return;
+                }
+
+                object service =
+                    cmbServices.SelectedIndex == -1
+                    ? null
+                    : cmbServices.SelectedValue;
+
+                Db.Execute(@"
+                    SET XACT_ABORT ON;
+                    BEGIN TRANSACTION;
+
+                    INSERT INTO Admission_Records
+                    (
+                        PatientID,
+                        AdmissionDate,
+                        Room,
+                        DoctorID,
+                        NurseID,
+                        Consciousness,
+                        ReasonOfAdmission
+                    )
+                    VALUES
+                    (
+                        @pid,
+                        @date,
+                        @room,
+                        @doctor,
+                        @nurse,
+                        @consc,
+                        @reason
+                    );
+
+                    DECLARE @id INT = SCOPE_IDENTITY();
+
+                    IF @service IS NOT NULL
+                    BEGIN
+                        INSERT INTO Services_Charges
+                        (
+                            AdmissionID,
+                            ServiceName,
+                            Quantity,
+                            UnitPrice
+                        )
+                        SELECT
+                            @id,
+                            ServiceName,
+                            1,
+                            UnitPrice
+                        FROM Service_Catalog
+                        WHERE ServiceName = @service;
+                    END;
+
+                    COMMIT TRANSACTION;",
+                    Db.P("@pid", patientID),
+                    Db.P("@date", dtpAdmissionDate.Value.Date),
+                    Db.P("@room", room),
+                    Db.P("@doctor", Convert.ToInt32(cmbDoctor.SelectedValue)),
+                    Db.P("@nurse", Convert.ToInt32(cmbNurse.SelectedValue)),
+                    Db.P("@consc", cmbConsciousness.Text),
+                    Db.P("@reason", txtReasonOfAdmission.Text.Trim()),
+                    Db.P("@service", service));
+
+                UiHelper.Info(
+                    "Admission added successfully!",
+                    "Success");
+
+                LoadLookups();
                 LoadAdmissions();
                 ClearFields();
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Admission Error: " + ex.Message);
+                UiHelper.ShowError("Admission Error.", ex);
             }
         }
 
         private void btnUpdate_Click(object sender, EventArgs e)
         {
-            if (!int.TryParse(txtPatientID.Text, out int id))
+            int admissionID;
+
+            if (!int.TryParse(txtAdmissionID.Text, out admissionID))
             {
-                MessageBox.Show("Enter a valid Patient ID.");
+                UiHelper.Warn(
+                    "Please select an admission record from the list first.");
+
+                return;
+            }
+
+            if (selectedStatus != "Admitted")
+            {
+                UiHelper.Warn(
+                    "Only active (Admitted) admissions can be updated.");
+
+                return;
+            }
+
+            if (!ValidateForm())
+                return;
+
+            if (Convert.ToString(cmbRoom.SelectedValue) != selectedRoom)
+            {
+                UiHelper.Warn(
+                    "To change the patient's room, please use the Transfer Room page.");
+
                 return;
             }
 
             try
             {
-                using (SqlConnection con = DatabaseConnection.GetConnection())
+                int rows = Db.Execute(@"
+                    UPDATE Admission_Records
+                    SET
+                        AdmissionDate = @date,
+                        DoctorID = @doctor,
+                        NurseID = @nurse,
+                        Consciousness = @consc,
+                        ReasonOfAdmission = @reason
+                    WHERE AdmissionID = @id
+                      AND Status = 'Admitted'
+                      AND NOT EXISTS
+                      (
+                          SELECT 1
+                          FROM Room_Transfers t
+                          WHERE t.AdmissionID = @id
+                            AND t.TransferDate < @date
+                      )",
+                    Db.P("@date", dtpAdmissionDate.Value.Date),
+                    Db.P("@doctor", Convert.ToInt32(cmbDoctor.SelectedValue)),
+                    Db.P("@nurse", Convert.ToInt32(cmbNurse.SelectedValue)),
+                    Db.P("@consc", cmbConsciousness.Text),
+                    Db.P("@reason", txtReasonOfAdmission.Text.Trim()),
+                    Db.P("@id", admissionID));
+
+                if (rows > 0)
                 {
-                    string query = @"UPDATE Admission_Records SET
-                    AdmissionDate = @date,
-                    PatientName = @name,
-                    Room = @room,
-                    Status = @status
-                    WHERE PatientID = @id";
-
-                    SqlCommand cmd = new SqlCommand(query, con);
-
-                    cmd.Parameters.Add("@id", SqlDbType.Int).Value = id;
-                    cmd.Parameters.Add("@date", SqlDbType.Date).Value = dtpAdmissionDate.Value.Date;
-                    cmd.Parameters.Add("@name", SqlDbType.VarChar, 100).Value = cmbPatientName.Text;
-                    cmd.Parameters.Add("@room", SqlDbType.VarChar, 50).Value = cmbRoom.Text;
-                    cmd.Parameters.Add("@status", SqlDbType.VarChar, 30).Value = cmbStatus.Text;
-
-                    con.Open();
-
-                    int result = cmd.ExecuteNonQuery();
-
-                    if (result > 0)
-                        MessageBox.Show("Admission updated successfully!");
-                    else
-                        MessageBox.Show("No admission record found for this Patient ID.");
+                    UiHelper.Info(
+                        "Admission updated successfully!",
+                        "Success");
+                }
+                else
+                {
+                    UiHelper.Warn(
+                        "Nothing was updated. The admission may not be active, or the date is later than a room transfer.");
                 }
 
                 LoadAdmissions();
@@ -231,149 +528,74 @@ namespace HospitalLogIn
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Update Admission Error: " + ex.Message);
+                UiHelper.ShowError(
+                    "Update Admission Error.",
+                    ex);
             }
         }
 
-
-
         private void btnDelete_Click(object sender, EventArgs e)
         {
-            if (!int.TryParse(txtAdmissionID.Text, out int admissionID))
+            int admissionID;
+
+            if (!int.TryParse(txtAdmissionID.Text, out admissionID))
             {
-                MessageBox.Show("Please select an admission record first.");
+                UiHelper.Warn(
+                    "Please select an admission record first.");
+
                 return;
             }
 
             DialogResult confirm = MessageBox.Show(
-                "WARNING: This will permanently delete the admission " +
-                "and ALL related services, bills, payments, and discharge records.\n\n" +
+                "WARNING: This will permanently delete the admission and ALL related services, medicines, " +
+                "transfers, bills, cash payments and discharge records.\n\n" +
                 "Are you sure you want to continue?",
                 "Confirm Permanent Deletion",
                 MessageBoxButtons.YesNo,
-                MessageBoxIcon.Warning
-            );
+                MessageBoxIcon.Warning);
 
             if (confirm != DialogResult.Yes)
                 return;
 
             try
             {
-                using (SqlConnection con = DatabaseConnection.GetConnection())
+                int rows = Db.Execute(
+                    "DELETE FROM Admission_Records WHERE AdmissionID = @id",
+                    Db.P("@id", admissionID));
+
+                if (rows > 0)
                 {
-                    con.Open();
-
-                    using (SqlTransaction tx = con.BeginTransaction())
-                    {
-                        try
-                        {
-                            // 1. Delete payments connected to bills
-                            string deletePayments = @"
-                        DELETE FROM Payment_Records
-                        WHERE BillNo IN
-                        (
-                            SELECT BillNo
-                            FROM Bill_Records
-                            WHERE AdmissionID = @id
-                        )";
-
-                            using (SqlCommand cmd = new SqlCommand(deletePayments, con, tx))
-                            {
-                                cmd.Parameters.Add("@id", SqlDbType.Int).Value = admissionID;
-                                cmd.ExecuteNonQuery();
-                            }
-
-                            // 2. Delete billing records
-                            string deleteBills = @"
-                        DELETE FROM Bill_Records
-                        WHERE AdmissionID = @id";
-
-                            using (SqlCommand cmd = new SqlCommand(deleteBills, con, tx))
-                            {
-                                cmd.Parameters.Add("@id", SqlDbType.Int).Value = admissionID;
-                                cmd.ExecuteNonQuery();
-                            }
-
-                            // 3. Delete services and charges
-                            string deleteServices = @"
-                        DELETE FROM Services_Charges
-                        WHERE AdmissionID = @id";
-
-                            using (SqlCommand cmd = new SqlCommand(deleteServices, con, tx))
-                            {
-                                cmd.Parameters.Add("@id", SqlDbType.Int).Value = admissionID;
-                                cmd.ExecuteNonQuery();
-                            }
-
-                            // 4. Delete discharge records
-                            string deleteDischarge = @"
-                        DELETE FROM Discharge_Records
-                        WHERE AdmissionID = @id";
-
-                            using (SqlCommand cmd = new SqlCommand(deleteDischarge, con, tx))
-                            {
-                                cmd.Parameters.Add("@id", SqlDbType.Int).Value = admissionID;
-                                cmd.ExecuteNonQuery();
-                            }
-
-                            // 5. Delete admission record
-                            string deleteAdmission = @"
-                        DELETE FROM Admission_Records
-                        WHERE AdmissionID = @id";
-
-                            using (SqlCommand cmd = new SqlCommand(deleteAdmission, con, tx))
-                            {
-                                cmd.Parameters.Add("@id", SqlDbType.Int).Value = admissionID;
-
-                                int result = cmd.ExecuteNonQuery();
-
-                                if (result == 0)
-                                    throw new Exception("Admission record was not found.");
-                            }
-
-                            tx.Commit();
-                        }
-                        catch
-                        {
-                            tx.Rollback();
-                            throw;
-                        }
-                    }
+                    UiHelper.Info(
+                        "Admission and all its related records were permanently deleted!",
+                        "Deleted");
+                }
+                else
+                {
+                    UiHelper.Warn("Admission record not found.");
                 }
 
-                MessageBox.Show(
-                    "Admission and all its related records were permanently deleted!",
-                    "Deletion Successful",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Information
-                );
-
+                LoadLookups();
                 LoadAdmissions();
-                LoadPatientNames();
                 ClearFields();
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
-                    "Unable to delete admission:\n\n" + ex.Message,
-                    "Delete Error",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Error
-                );
+                UiHelper.ShowError(
+                    "Unable to delete the admission.",
+                    ex);
             }
         }
 
-
         private void btnRefresh_Click(object sender, EventArgs e)
         {
-            LoadPatientNames();
+            LoadLookups();
             LoadAdmissions();
             ClearFields();
         }
 
-
-        private void dgvAdmissions_CellClick(
-            object sender, DataGridViewCellEventArgs e)
+        private void dgvAdmission_CellClick(
+            object sender,
+            DataGridViewCellEventArgs e)
         {
             if (e.RowIndex < 0)
                 return;
@@ -383,8 +605,14 @@ namespace HospitalLogIn
             txtAdmissionID.Text =
                 Convert.ToString(row.Cells["AdmissionID"].Value);
 
-            txtPatientID.Text =
-                Convert.ToString(row.Cells["PatientID"].Value);
+            selectedRoom =
+                Convert.ToString(row.Cells["Room"].Value);
+
+            selectedStatus =
+                Convert.ToString(row.Cells["Status"].Value);
+
+            cmbPatientName.SelectedValue =
+                Convert.ToInt32(row.Cells["PatientID"].Value);
 
             if (row.Cells["AdmissionDate"].Value != DBNull.Value)
             {
@@ -392,42 +620,76 @@ namespace HospitalLogIn
                     Convert.ToDateTime(row.Cells["AdmissionDate"].Value);
             }
 
-            cmbPatientName.Text =
-                Convert.ToString(row.Cells["PatientName"].Value);
+            cmbRoom.SelectedValue = selectedRoom;
 
-            cmbRoom.Text =
-                Convert.ToString(row.Cells["Room"].Value);
+            if (row.Cells["DoctorID"].Value != DBNull.Value)
+            {
+                cmbDoctor.SelectedValue =
+                    Convert.ToInt32(row.Cells["DoctorID"].Value);
+            }
+            else
+            {
+                cmbDoctor.SelectedIndex = -1;
+            }
 
-            cmbStatus.Text =
-                Convert.ToString(row.Cells["Status"].Value);
+            if (row.Cells["NurseID"].Value != DBNull.Value)
+            {
+                cmbNurse.SelectedValue =
+                    Convert.ToInt32(row.Cells["NurseID"].Value);
+            }
+            else
+            {
+                cmbNurse.SelectedIndex = -1;
+            }
+
+            UiHelper.SelectItem(
+                cmbConsciousness,
+                Convert.ToString(row.Cells["Consciousness"].Value));
+
+            txtReasonOfAdmission.Text =
+                Convert.ToString(row.Cells["ReasonOfAdmission"].Value);
+
+            cmbServices.SelectedIndex = -1;
         }
 
         private void ClearFields()
         {
-            txtPatientID.Clear();
+            txtAdmissionID.Clear();
+
             cmbPatientName.SelectedIndex = -1;
             cmbRoom.SelectedIndex = -1;
-            cmbStatus.SelectedIndex = -1;
-            dtpAdmissionDate.Value = DateTime.Now;
+            cmbDoctor.SelectedIndex = -1;
+            cmbNurse.SelectedIndex = -1;
+            cmbConsciousness.SelectedIndex = -1;
+            cmbServices.SelectedIndex = -1;
+
+            txtPatientID.Clear();
+            txtBloodType.Clear();
+            txtAllergy.Clear();
+            txtHeight.Clear();
+
+            txtReasonOfAdmission.Clear();
+            txtRoomSearch.Clear();
+
+            lblRoomAvailability.Text = "";
+            dtpAdmissionDate.Value = DateTime.Today;
+
+            selectedRoom = null;
+            selectedStatus = null;
+
+            dgvAdmission.ClearSelection();
         }
 
-        private void cmbPatientName_SelectedIndexChanged(object sender, EventArgs e)
+        private void Attendant__Nurse_Dashboard_Load(
+            object sender,
+            EventArgs e)
         {
-            if (cmbPatientName.SelectedIndex >= 0 &&
-                cmbPatientName.SelectedValue != null)
-            {
-                txtPatientID.Text = cmbPatientName.SelectedValue.ToString();
-            }
         }
 
-        private void Attendant__Nurse_Dashboard_Load(object sender, EventArgs e)
+        private void panel2_Paint(
+            object sender,
+            PaintEventArgs e)
         {
-
-        }
-
-        private void panel2_Paint(object sender, PaintEventArgs e)
-        {
-
         }
     }
 }

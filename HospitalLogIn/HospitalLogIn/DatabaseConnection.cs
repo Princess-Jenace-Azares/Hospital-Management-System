@@ -7,7 +7,6 @@ namespace HospitalLogIn
 {
     public class DatabaseConnection
     {
-     
         private const string ServerName = @"JINIZ\SQLEXPRESS";
 
         public static SqlConnection GetConnection()
@@ -86,17 +85,20 @@ namespace HospitalLogIn
 
         public static string FormatValue(object value)
         {
-            if (value == null || value == DBNull.Value) return "";
+            if (value == null || value == DBNull.Value)
+                return "";
 
             if (value is DateTime)
             {
                 DateTime d = (DateTime)value;
+
                 return d.TimeOfDay == TimeSpan.Zero
                     ? d.ToString("yyyy-MM-dd")
                     : d.ToString("yyyy-MM-dd HH:mm");
             }
 
-            if (value is decimal) return ((decimal)value).ToString("N2");
+            if (value is decimal)
+                return ((decimal)value).ToString("N2");
 
             return Convert.ToString(value);
         }
@@ -104,28 +106,44 @@ namespace HospitalLogIn
         public static object NullIfEmpty(string text)
         {
             text = (text ?? "").Trim();
-            if (text.Length == 0) return DBNull.Value;
+
+            if (text.Length == 0)
+                return DBNull.Value;
+
             return text;
         }
 
         public static void Warn(string message)
         {
-            MessageBox.Show(message, "Please check", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(
+                message,
+                "Please check",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Warning);
         }
 
         public static void Info(string message, string title)
         {
-            MessageBox.Show(message, title, MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show(
+                message,
+                title,
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
         }
 
         public static void ShowError(string context, Exception ex)
         {
             SqlException sql = ex as SqlException;
+
             string message = (sql != null && sql.Number >= 50000)
                 ? sql.Message
                 : context + "\n\n" + ex.Message;
 
-            MessageBox.Show(message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(
+                message,
+                "Error",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Warning);
         }
 
         public static void BindGrid(DataGridView grid, DataTable table)
@@ -134,8 +152,12 @@ namespace HospitalLogIn
             grid.AutoGenerateColumns = true;
             grid.DataSource = table;
 
-            grid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            grid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            grid.AutoSizeColumnsMode =
+                DataGridViewAutoSizeColumnsMode.Fill;
+
+            grid.SelectionMode =
+                DataGridViewSelectionMode.FullRowSelect;
+
             grid.MultiSelect = false;
             grid.ReadOnly = true;
             grid.AllowUserToAddRows = false;
@@ -146,7 +168,9 @@ namespace HospitalLogIn
                 if (column.ValueType == typeof(decimal))
                 {
                     column.DefaultCellStyle.Format = "N2";
-                    column.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+
+                    column.DefaultCellStyle.Alignment =
+                        DataGridViewContentAlignment.MiddleRight;
                 }
             }
 
@@ -158,17 +182,26 @@ namespace HospitalLogIn
             box.SelectedIndex = box.FindStringExact(value ?? "");
         }
 
-        public static bool TryOptionalDecimal(TextBox box, string label, out object value)
+        public static bool TryOptionalDecimal(
+            TextBox box,
+            string label,
+            out object value)
         {
             value = DBNull.Value;
+
             string text = box.Text.Trim();
 
-            if (text.Length == 0) return true;
+            if (text.Length == 0)
+                return true;
 
             decimal number;
-            if (!decimal.TryParse(text, out number) || number <= 0 || number >= 1000)
+
+            if (!decimal.TryParse(text, out number) ||
+                number <= 0 || number >= 1000)
             {
-                Warn(label + " must be a number greater than 0 and below 1000 (or leave it blank).");
+                Warn(label +
+                    " must be a number greater than 0 and below 1000 (or leave it blank).");
+
                 box.Focus();
                 return false;
             }

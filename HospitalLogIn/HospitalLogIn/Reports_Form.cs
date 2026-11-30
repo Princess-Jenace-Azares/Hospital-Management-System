@@ -1,7 +1,5 @@
-﻿
-using System;
+﻿using System;
 using System.Data;
-using System.Data.SqlClient;
 using System.Drawing;
 using System.Drawing.Printing;
 using System.Windows.Forms;
@@ -11,45 +9,60 @@ namespace HospitalLogIn
     public partial class Reports_Form : Form
     {
         private DataTable reportTable = new DataTable();
-        private PrintDocument printDocument = new PrintDocument();
+
+        private readonly PrintDocument printDocument =
+            new PrintDocument();
+
         private int printRowIndex = 0;
 
         public Reports_Form()
         {
             InitializeComponent();
 
+            cmbReportType.DropDownStyle =
+                ComboBoxStyle.DropDownList;
+
             cmbReportType.Items.Clear();
 
             cmbReportType.Items.AddRange(new object[]
- {
-    "Patient Records",
-    "Admission Records",
-    "Services & Charges",
-    "Billing Records",
-    "Payment Records",
-    "Discharge Records"
- });
+            {
+                "Patient Records",
+                "Admission Records",
+                "Room Transfers",
+                "Services & Charges",
+                "Medication Records",
+                "Billing Records",
+                "Payment Records",
+                "Discharge Records"
+            });
 
-            cmbReportType.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbReportType.SelectedIndex = 0;
+
+            dtpStartDate.Value =
+                DateTime.Today.AddMonths(-1);
+
+            dtpEndDate.Value = DateTime.Today;
+
+            printDocument.DefaultPageSettings.Landscape = true;
+
+            printDocument.PrintPage +=
+                printDocument_PrintPage;
 
             btnLoadReport.Click += btnLoadReport_Click;
             btnRefresh.Click += btnRefresh_Click;
             btnPrintReport.Click += btnPrintReport_Click;
-
-            printDocument.PrintPage += printDocument_PrintPage;
-
-            dgvReports.AutoSizeColumnsMode =
-                DataGridViewAutoSizeColumnsMode.Fill;
-
-            dgvReports.SelectionMode =
-                DataGridViewSelectionMode.FullRowSelect;
-
-            dgvReports.ReadOnly = true;
-            dgvReports.AllowUserToAddRows = false;
         }
 
-        private void btnLoadReport_Click(object sender, EventArgs e)
+        private void btnLoadReport_Click(
+            object sender,
+            EventArgs e)
+        {
+            LoadReport();
+        }
+
+        private void btnRefresh_Click(
+            object sender,
+            EventArgs e)
         {
             LoadReport();
         }
@@ -58,189 +71,257 @@ namespace HospitalLogIn
         {
             if (cmbReportType.SelectedIndex == -1)
             {
-                MessageBox.Show("Please select a Report Type.");
+                UiHelper.Warn("Please select a report type.");
                 return;
             }
 
-            if (dtpStartDate.Value.Date > dtpEndDate.Value.Date)
+            if (dtpStartDate.Value.Date >
+                dtpEndDate.Value.Date)
             {
-                MessageBox.Show(
-                    "Start Date cannot be later than End Date."
-                );
+                UiHelper.Warn(
+                    "Start Date cannot be later than End Date.");
+
                 return;
             }
 
-            string tableName = "";
-            string[] dateColumns = null;
+            string sql;
 
             switch (cmbReportType.Text)
             {
                 case "Patient Records":
-                    tableName = "Patient_Records";
-                    dateColumns = new string[]
-                    {
-                        "RegistrationDate",
-                        "DateRegistered",
-                        "CreatedDate"
-                    };
+
+                    sql = @"
+                        SELECT
+                            PatientID,
+                            PatientName,
+                            DateOfBirth,
+                            Age,
+                            Gender,
+                            CivilStatus,
+                            Address,
+                            BloodType,
+                            Allergy,
+                            RegistrationDate
+                        FROM Patient_Records
+                        WHERE CAST(RegistrationDate AS DATE)
+                            BETWEEN @from AND @to
+                        ORDER BY PatientID";
+
                     break;
 
                 case "Admission Records":
-                    tableName = "Admission_Records";
-                    dateColumns = new string[]
-                    {
-                        "AdmissionDate"
-                    };
+
+                    sql = @"
+                        SELECT
+                            a.AdmissionID,
+                            p.PatientName,
+                            a.AdmissionDate,
+                            a.Room,
+                            d.DoctorName AS Doctor,
+                            n.NurseName AS Nurse,
+                            a.Consciousness,
+                            a.ReasonOfAdmission,
+                            a.Status
+                        FROM Admission_Records a
+                        INNER JOIN Patient_Records p
+                            ON p.PatientID = a.PatientID
+                        LEFT JOIN Doctors d
+                            ON d.DoctorID = a.DoctorID
+                        LEFT JOIN Nurses n
+                            ON n.NurseID = a.NurseID
+                        WHERE a.AdmissionDate
+                            BETWEEN @from AND @to
+                        ORDER BY a.AdmissionID";
+
                     break;
 
-                case "Billing Records":
-                    tableName = "Bill_Records";
-                    dateColumns = new string[]
-                    {
-                        "BillDate",
-                        "BillingDate",
-                        "DateCreated"
-                    };
-                    break;
+                case "Room Transfers":
 
-                case "Payment Records":
-                    tableName = "Payment_Records";
-                    dateColumns = new string[]
-                    {
-                        "PaymentDate"
-                    };
-                    break;
+                    sql = @"
+                        SELECT
+                            t.TransferID,
+                            t.AdmissionID,
+                            p.PatientName,
+                            t.FromRoom,
+                            t.ToRoom,
+                            t.TransferDate,
+                            t.Reason
+                        FROM Room_Transfers t
+                        INNER JOIN Admission_Records a
+                            ON a.AdmissionID = t.AdmissionID
+                        INNER JOIN Patient_Records p
+                            ON p.PatientID = a.PatientID
+                        WHERE t.TransferDate
+                            BETWEEN @from AND @to
+                        ORDER BY t.TransferID";
 
-                case "Discharge Records":
-                    tableName = "Discharge_Records";
-                    dateColumns = new string[]
-                    {
-                        "DischargeDate"
-                    };
                     break;
 
                 case "Services & Charges":
-                    tableName = "Services_Charges";
-                    dateColumns = new string[]
-                    {
-        "ServiceDate"
-                    };
+
+                    sql = @"
+                        SELECT
+                            s.ServiceID,
+                            s.AdmissionID,
+                            p.PatientName,
+                            s.ServiceName,
+                            s.Quantity,
+                            s.UnitPrice,
+                            s.TotalAmount,
+                            s.ServiceDate
+                        FROM Services_Charges s
+                        INNER JOIN Admission_Records a
+                            ON a.AdmissionID = s.AdmissionID
+                        INNER JOIN Patient_Records p
+                            ON p.PatientID = a.PatientID
+                        WHERE CAST(s.ServiceDate AS DATE)
+                            BETWEEN @from AND @to
+                        ORDER BY s.ServiceID";
+
+                    break;
+
+                case "Medication Records":
+
+                    sql = @"
+                        SELECT
+                            m.MedicationID,
+                            m.AdmissionID,
+                            p.PatientName,
+                            m.MedicineName,
+                            m.Quantity,
+                            m.UnitPrice,
+                            m.TotalAmount,
+                            m.DateGiven
+                        FROM Medication_Records m
+                        INNER JOIN Admission_Records a
+                            ON a.AdmissionID = m.AdmissionID
+                        INNER JOIN Patient_Records p
+                            ON p.PatientID = a.PatientID
+                        WHERE CAST(m.DateGiven AS DATE)
+                            BETWEEN @from AND @to
+                        ORDER BY m.MedicationID";
+
+                    break;
+
+                case "Billing Records":
+
+                    sql = @"
+                        SELECT
+                            b.BillNo,
+                            b.AdmissionID,
+                            p.PatientName,
+                            b.BillDate,
+                            b.DaysStayed,
+                            b.RoomCharge,
+                            b.ServicesTotal,
+                            b.MedicineTotal,
+                            b.TotalAmount,
+                            b.DiscountType,
+                            b.DiscountAmount,
+                            b.NetAmount,
+                            b.AmountPaid,
+                            b.Balance,
+                            b.BillStatus
+                        FROM Bill_Records b
+                        INNER JOIN Admission_Records a
+                            ON a.AdmissionID = b.AdmissionID
+                        INNER JOIN Patient_Records p
+                            ON p.PatientID = a.PatientID
+                        WHERE CAST(b.BillDate AS DATE)
+                            BETWEEN @from AND @to
+                        ORDER BY b.BillNo";
+
+                    break;
+
+                case "Payment Records":
+
+                    sql = @"
+                        SELECT
+                            pay.PaymentID,
+                            pay.BillNo,
+                            p.PatientName,
+                            pay.AmountPaid,
+                            pay.PaymentMethod,
+                            pay.PaymentDate,
+                            pay.BalanceAfter,
+                            pay.AgreementName
+                        FROM Payment_Records pay
+                        INNER JOIN Bill_Records b
+                            ON b.BillNo = pay.BillNo
+                        INNER JOIN Admission_Records a
+                            ON a.AdmissionID = b.AdmissionID
+                        INNER JOIN Patient_Records p
+                            ON p.PatientID = a.PatientID
+                        WHERE CAST(pay.PaymentDate AS DATE)
+                            BETWEEN @from AND @to
+                        ORDER BY pay.PaymentID";
+
+                    break;
+
+                case "Discharge Records":
+
+                    sql = @"
+                        SELECT
+                            d.DischargeID,
+                            d.AdmissionID,
+                            p.PatientName,
+                            d.DischargeDate,
+                            d.FinalBill,
+                            d.DischargeStatus,
+                            d.Reason
+                        FROM Discharge_Records d
+                        INNER JOIN Admission_Records a
+                            ON a.AdmissionID = d.AdmissionID
+                        INNER JOIN Patient_Records p
+                            ON p.PatientID = a.PatientID
+                        WHERE CAST(d.DischargeDate AS DATE)
+                            BETWEEN @from AND @to
+                        ORDER BY d.DischargeID";
+
                     break;
 
                 default:
-                    MessageBox.Show("Invalid Report Type.");
+
+                    UiHelper.Warn("Invalid report type.");
                     return;
             }
 
             try
             {
-                using (SqlConnection con = DatabaseConnection.GetConnection())
+                reportTable = Db.GetTable(
+                    sql,
+                    Db.P("@from", dtpStartDate.Value.Date),
+                    Db.P("@to", dtpEndDate.Value.Date));
+
+                UiHelper.BindGrid(
+                    dgvReports,
+                    reportTable);
+
+                if (reportTable.Rows.Count == 0)
                 {
-                    string query = "SELECT * FROM " + tableName;
-
-                    SqlDataAdapter da = new SqlDataAdapter(query, con);
-
-                    DataTable dt = new DataTable();
-
-                    da.Fill(dt);
-
-                    string selectedDateColumn = null;
-
-                    foreach (string column in dateColumns)
-                    {
-                        if (dt.Columns.Contains(column))
-                        {
-                            selectedDateColumn = column;
-                            break;
-                        }
-                    }
-
-                    if (selectedDateColumn != null)
-                    {
-                        if (dt.Columns[selectedDateColumn].DataType == typeof(DateTime))
-                        {
-                            DataTable filteredTable = dt.Clone();
-
-                            foreach (DataRow row in dt.Rows)
-                            {
-                                if (row[selectedDateColumn] != DBNull.Value)
-                                {
-                                    DateTime recordDate =
-                                        Convert.ToDateTime(row[selectedDateColumn]);
-
-                                    if (recordDate.Date >= dtpStartDate.Value.Date &&
-                                        recordDate.Date <= dtpEndDate.Value.Date)
-                                    {
-                                        filteredTable.ImportRow(row);
-                                    }
-                                }
-                            }
-
-                            dt = filteredTable;
-                        }
-                    }
-
-                    reportTable = dt;
-
-                    dgvReports.DataSource = reportTable;
-
-                    dgvReports.AutoSizeColumnsMode =
-                        DataGridViewAutoSizeColumnsMode.Fill;
-
-                    dgvReports.Refresh();
-
-                    if (reportTable.Rows.Count == 0)
-                    {
-                        MessageBox.Show(
-                            "No records found for the selected report and date range.",
-                            "Report Information",
-                            MessageBoxButtons.OK,
-                            MessageBoxIcon.Information
-                        );
-                    }
-                    else
-                    {
-                        MessageBox.Show(
-                            "Report loaded successfully!\n\n" +
-                            "Report Type: " + cmbReportType.Text +
-                            "\nTotal Records: " + reportTable.Rows.Count,
-                            "Report Loaded",
-                            MessageBoxButtons.OK,
-                            MessageBoxIcon.Information
-                        );
-                    }
-
-                    if (selectedDateColumn == null)
-                    {
-                        MessageBox.Show(
-                            "No recognized date column was found in " +
-                            tableName + ". All records are displayed without date filtering.",
-                            "Date Filter Information"
-                        );
-                    }
+                    UiHelper.Info(
+                        "No records found for the selected report and date range.",
+                        "Report Information");
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
-                    "Unable to load report:\n" + ex.Message,
-                    "Database Error",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Error
-                );
+                UiHelper.ShowError(
+                    "Unable to load the report.",
+                    ex);
             }
         }
 
-        private void btnRefresh_Click(object sender, EventArgs e)
+        private void btnPrintReport_Click(
+            object sender,
+            EventArgs e)
         {
-            LoadReport();
-        }
-
-        private void btnPrintReport_Click(object sender, EventArgs e)
-        {
-            if (reportTable == null || reportTable.Rows.Count == 0)
+            if (reportTable == null ||
+                reportTable.Rows.Count == 0)
             {
-                MessageBox.Show("Please load a report before printing.");
+                UiHelper.Warn(
+                    "Please load a report before printing.");
+
                 return;
             }
 
@@ -248,137 +329,157 @@ namespace HospitalLogIn
             {
                 printRowIndex = 0;
 
-                using (PrintPreviewDialog preview = new PrintPreviewDialog())
+                using (PrintPreviewDialog preview =
+                    new PrintPreviewDialog())
                 {
                     preview.Document = printDocument;
                     preview.Width = 1000;
                     preview.Height = 700;
-
                     preview.ShowDialog();
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
-                    "Unable to print report:\n" + ex.Message
-                );
+                UiHelper.ShowError(
+                    "Unable to print the report.",
+                    ex);
             }
         }
 
         private void printDocument_PrintPage(
-            object sender, PrintPageEventArgs e)
+            object sender,
+            PrintPageEventArgs e)
         {
-            float y = 40;
-            float x = 40;
-
-            Font titleFont = new Font("Arial", 16, FontStyle.Bold);
-            Font headerFont = new Font("Arial", 9, FontStyle.Bold);
-            Font normalFont = new Font("Arial", 8);
-
-            e.Graphics.DrawString(
-                "HOSPITAL MANAGEMENT SYSTEM",
-                titleFont,
-                Brushes.Black,
-                x,
-                y
-            );
-
-            y += 35;
-
-            e.Graphics.DrawString(
-                "Report: " + cmbReportType.Text,
-                normalFont,
-                Brushes.Black,
-                x,
-                y
-            );
-
-            y += 20;
-
-            e.Graphics.DrawString(
-                "Date Range: " +
-                dtpStartDate.Value.ToShortDateString() +
-                " - " +
-                dtpEndDate.Value.ToShortDateString(),
-                normalFont,
-                Brushes.Black,
-                x,
-                y
-            );
-
-            y += 25;
-
-            float columnWidth =
-                (e.MarginBounds.Width) / reportTable.Columns.Count;
-
-            foreach (DataColumn column in reportTable.Columns)
+            using (Font titleFont =
+                new Font("Arial", 16, FontStyle.Bold))
+            using (Font headerFont =
+                new Font("Arial", 8, FontStyle.Bold))
+            using (Font normalFont =
+                new Font("Arial", 8))
+            using (StringFormat format =
+                new StringFormat())
             {
+                format.Trimming =
+                    StringTrimming.EllipsisCharacter;
+
+                format.FormatFlags =
+                    StringFormatFlags.NoWrap;
+
+                float left = e.MarginBounds.Left;
+                float y = e.MarginBounds.Top;
+                float x = left;
+
                 e.Graphics.DrawString(
-                    column.ColumnName,
-                    headerFont,
+                    "HOSPITAL MANAGEMENT SYSTEM",
+                    titleFont,
                     Brushes.Black,
                     x,
-                    y
-                );
+                    y);
 
-                x += columnWidth;
-            }
+                y += 32;
 
-            y += 25;
-            x = 40;
+                e.Graphics.DrawString(
+                    "Report: " + cmbReportType.Text,
+                    normalFont,
+                    Brushes.Black,
+                    x,
+                    y);
 
-            e.Graphics.DrawLine(
-                Pens.Black,
-                40,
-                y,
-                e.MarginBounds.Right,
-                y
-            );
+                y += 16;
 
-            y += 8;
+                e.Graphics.DrawString(
+                    "Date Range: " +
+                    dtpStartDate.Value.ToShortDateString() +
+                    " - " +
+                    dtpEndDate.Value.ToShortDateString(),
+                    normalFont,
+                    Brushes.Black,
+                    x,
+                    y);
 
-            while (printRowIndex < reportTable.Rows.Count)
-            {
-                if (y > e.MarginBounds.Bottom - 30)
+                y += 24;
+
+                if (reportTable.Columns.Count == 0)
                 {
-                    e.HasMorePages = true;
+                    e.HasMorePages = false;
                     return;
                 }
 
-                x = 40;
+                float columnWidth =
+                    (float)e.MarginBounds.Width /
+                    reportTable.Columns.Count;
 
                 foreach (DataColumn column in reportTable.Columns)
                 {
-                    string value = Convert.ToString(
-                        reportTable.Rows[printRowIndex][column]
-                    );
-
-                    if (value.Length > 20)
-                        value = value.Substring(0, 20);
-
                     e.Graphics.DrawString(
-                        value,
-                        normalFont,
+                        column.ColumnName,
+                        headerFont,
                         Brushes.Black,
-                        new RectangleF(x, y, columnWidth - 5, 35)
-                    );
+                        new RectangleF(
+                            x,
+                            y,
+                            columnWidth - 4,
+                            18),
+                        format);
 
                     x += columnWidth;
                 }
 
-                y += 30;
-                printRowIndex++;
+                y += 22;
+
+                e.Graphics.DrawLine(
+                    Pens.Black,
+                    left,
+                    y,
+                    e.MarginBounds.Right,
+                    y);
+
+                y += 8;
+
+                while (printRowIndex < reportTable.Rows.Count)
+                {
+                    if (y > e.MarginBounds.Bottom - 20)
+                    {
+                        e.HasMorePages = true;
+                        return;
+                    }
+
+                    x = left;
+
+                    DataRow row =
+                        reportTable.Rows[printRowIndex];
+
+                    foreach (DataColumn column in reportTable.Columns)
+                    {
+                        string value =
+                            UiHelper.FormatValue(row[column]);
+
+                        e.Graphics.DrawString(
+                            value,
+                            normalFont,
+                            Brushes.Black,
+                            new RectangleF(
+                                x,
+                                y,
+                                columnWidth - 4,
+                                18),
+                            format);
+
+                        x += columnWidth;
+                    }
+
+                    y += 20;
+                    printRowIndex++;
+                }
+
+                e.HasMorePages = false;
+                printRowIndex = 0;
             }
-
-            e.HasMorePages = false;
-            printRowIndex = 0;
         }
 
-        private void panel1_Paint(object sender, PaintEventArgs e)
-        {
-        }
-
-        private void Reports_Form_Load(object sender, EventArgs e)
+        private void Reports_Form_Load(
+            object sender,
+            EventArgs e)
         {
         }
     }

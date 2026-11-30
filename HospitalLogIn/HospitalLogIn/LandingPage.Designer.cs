@@ -146,7 +146,7 @@
             this.lblPayment.Size = new System.Drawing.Size(64, 15);
             this.lblPayment.TabIndex = 4;
             this.lblPayment.Text = "Payment";
-            this.lblPayment.Click += new System.EventHandler(this.lblPayment_Click_1);
+           
             // 
             // lblBilling
             // 
@@ -177,7 +177,7 @@
             this.lblAdmission.Size = new System.Drawing.Size(74, 15);
             this.lblAdmission.TabIndex = 1;
             this.lblAdmission.Text = "Admission";
-            this.lblAdmission.Click += new System.EventHandler(this.lblAdmission_Click_1);
+   
             // 
             // lblPatientManagement
             // 

@@ -1,5 +1,4 @@
-﻿
-using System;
+﻿using System;
 using System.Data;
 using System.Data.SqlClient;
 using System.Windows.Forms;
@@ -8,24 +7,32 @@ namespace HospitalLogIn
 {
     public partial class Discharge_Form : Form
     {
-        private bool isLoadingAdmissions = false;
+        private bool loading = false;
 
         public Discharge_Form()
         {
             InitializeComponent();
 
-            cmbAdmissionID.DropDownStyle = ComboBoxStyle.DropDownList;
+            txtPatientID.ReadOnly = true;
+            txtPatientName.ReadOnly = true;
+            txtTotalBill.ReadOnly = true;
+            txtBalance.ReadOnly = true;
 
+            cmbAdmissionID.DropDownStyle =
+                ComboBoxStyle.DropDownList;
 
             btnDischarge.Click += btnDischarge_Click;
             btnRefresh.Click += btnRefresh_Click;
 
-            cmbAdmissionID.SelectedIndexChanged += cmbAdmissionID_SelectedIndexChanged;
+            cmbAdmissionID.SelectedIndexChanged +=
+                cmbAdmissionID_SelectedIndexChanged;
 
             this.Shown += Discharge_Form_Shown;
         }
 
-        private void Discharge_Form_Shown(object sender, EventArgs e)
+        private void Discharge_Form_Shown(
+            object sender,
+            EventArgs e)
         {
             LoadAdmissions();
             LoadDischargedPatients();
@@ -35,176 +42,131 @@ namespace HospitalLogIn
         {
             try
             {
-                isLoadingAdmissions = true;
+                loading = true;
 
-                using (SqlConnection con = DatabaseConnection.GetConnection())
-                {
-                    string query = @"
-                        SELECT
-                            a.AdmissionID,
-                            CAST(a.AdmissionID AS VARCHAR(20))
+                DataTable dt = Db.GetTable(@"
+                    SELECT
+                        a.AdmissionID,
+                        CAST(a.AdmissionID AS VARCHAR(20))
                             + ' - ' + p.PatientName AS AdmissionInfo
-                        FROM Admission_Records a
-                        INNER JOIN Patient_Records p
-                            ON a.PatientID = p.PatientID
-                        WHERE a.Status = 'Admitted'
-                        ORDER BY a.AdmissionID DESC";
+                    FROM Admission_Records a
+                    INNER JOIN Patient_Records p
+                        ON p.PatientID = a.PatientID
+                    WHERE a.Status = 'Admitted'
+                    ORDER BY a.AdmissionID DESC");
 
-                    SqlDataAdapter da = new SqlDataAdapter(query, con);
+                cmbAdmissionID.DataSource = null;
+                cmbAdmissionID.DisplayMember = "AdmissionInfo";
+                cmbAdmissionID.ValueMember = "AdmissionID";
+                cmbAdmissionID.DataSource = dt;
+                cmbAdmissionID.SelectedIndex = -1;
 
-                    DataTable dt = new DataTable();
-                    da.Fill(dt);
-
-                    cmbAdmissionID.DataSource = null;
-
-                    cmbAdmissionID.DisplayMember = "AdmissionInfo";
-                    cmbAdmissionID.ValueMember = "AdmissionID";
-                    cmbAdmissionID.DataSource = dt;
-
-                    cmbAdmissionID.SelectedIndex = -1;
-                }
+                ClearFields();
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
-                    "Unable to load admissions:\n" + ex.Message,
-                    "Database Error"
-                );
+                UiHelper.ShowError(
+                    "Unable to load admissions.",
+                    ex);
             }
             finally
             {
-                isLoadingAdmissions = false;
+                loading = false;
             }
         }
 
-        private void cmbAdmissionID_SelectedIndexChanged(object sender, EventArgs e)
+        private void cmbAdmissionID_SelectedIndexChanged(
+            object sender,
+            EventArgs e)
         {
-            if (isLoadingAdmissions)
+            if (loading)
                 return;
 
-            if (cmbAdmissionID.SelectedIndex == -1)
+            int admissionID;
+
+            if (!int.TryParse(
+                Convert.ToString(cmbAdmissionID.SelectedValue),
+                out admissionID))
             {
                 ClearFields();
                 return;
             }
 
-            LoadAdmissionDetails(false);
-        }
-
-        private void btnCheckBill_Click(object sender, EventArgs e)
-        {
-            LoadAdmissionDetails(true);
-        }
-
-        private void LoadAdmissionDetails(bool showMessage)
-        {
-            if (cmbAdmissionID.SelectedIndex == -1 ||
-                cmbAdmissionID.SelectedValue == null ||
-                cmbAdmissionID.SelectedValue is DataRowView)
-            {
-                if (showMessage)
-                {
-                    MessageBox.Show("Please select an admission.");
-                }
-
-                return;
-            }
-
             try
             {
-                int admissionID = Convert.ToInt32(
-                    cmbAdmissionID.SelectedValue
-                );
+                DataTable dt = Db.GetTable(@"
+                    SELECT
+                        a.PatientID,
+                        p.PatientName,
+                        b.NetAmount,
+                        b.Balance
+                    FROM Admission_Records a
+                    INNER JOIN Patient_Records p
+                        ON p.PatientID = a.PatientID
+                    LEFT JOIN Bill_Records b
+                        ON b.AdmissionID = a.AdmissionID
+                    WHERE a.AdmissionID = @id
+                      AND a.Status = 'Admitted'",
+                    Db.P("@id", admissionID));
 
-                using (SqlConnection con = DatabaseConnection.GetConnection())
+                if (dt.Rows.Count == 0)
                 {
-                    string query = @"
-                        SELECT
-                            a.PatientID,
-                            p.PatientName,
-                            b.TotalAmount,
-                            b.Balance
-                        FROM Admission_Records a
-                        INNER JOIN Patient_Records p
-                            ON a.PatientID = p.PatientID
-                        LEFT JOIN Bill_Records b
-                            ON a.AdmissionID = b.AdmissionID
-                        WHERE a.AdmissionID = @id
-                          AND a.Status = 'Admitted'";
+                    ClearFields();
+                    return;
+                }
 
-                    using (SqlCommand cmd = new SqlCommand(query, con))
-                    {
-                        cmd.Parameters.Add("@id", SqlDbType.Int).Value =
-                            admissionID;
+                DataRow r = dt.Rows[0];
 
-                        con.Open();
+                txtPatientID.Text =
+                    Convert.ToString(r["PatientID"]);
 
-                        using (SqlDataReader reader = cmd.ExecuteReader())
-                        {
-                            if (!reader.Read())
-                            {
-                                ClearFields();
+                txtPatientName.Text =
+                    Convert.ToString(r["PatientName"]);
 
-                                if (showMessage)
-                                {
-                                    MessageBox.Show("Admission not found.");
-                                }
+                if (r["NetAmount"] == DBNull.Value)
+                {
+                    txtTotalBill.Text = "0.00";
+                    txtBalance.Text = "No bill";
+                }
+                else
+                {
+                    txtTotalBill.Text =
+                        Convert.ToDecimal(r["NetAmount"])
+                        .ToString("N2");
 
-                                return;
-                            }
-
-                            txtPatientID.Text =
-                                Convert.ToString(reader["PatientID"]);
-
-                            txtPatientName.Text =
-                                Convert.ToString(reader["PatientName"]);
-
-                            if (reader["TotalAmount"] == DBNull.Value)
-                            {
-                                txtTotalBill.Text = "0.00";
-                                txtBalance.Text = "No bill";
-                            }
-                            else
-                            {
-                                decimal totalBill =
-                                    Convert.ToDecimal(reader["TotalAmount"]);
-
-                                txtTotalBill.Text =
-                                    totalBill.ToString("0.00");
-
-                                if (reader["Balance"] == DBNull.Value)
-                                {
-                                    txtBalance.Text = "0.00";
-                                }
-                                else
-                                {
-                                    decimal balance =
-                                        Convert.ToDecimal(reader["Balance"]);
-
-                                    txtBalance.Text =
-                                        balance.ToString("0.00");
-                                }
-                            }
-                        }
-                    }
+                    txtBalance.Text =
+                        Convert.ToDecimal(r["Balance"])
+                        .ToString("N2");
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
-                    "Unable to retrieve admission information:\n" + ex.Message,
-                    "Database Error"
-                );
+                UiHelper.ShowError(
+                    "Unable to retrieve the admission information.",
+                    ex);
             }
         }
 
-        private void btnDischarge_Click(object sender, EventArgs e)
+        private void btnDischarge_Click(
+            object sender,
+            EventArgs e)
         {
-            if (cmbAdmissionID.SelectedIndex == -1 ||
-                cmbAdmissionID.SelectedValue == null ||
-                cmbAdmissionID.SelectedValue is DataRowView)
+            int admissionID;
+
+            if (!int.TryParse(
+                Convert.ToString(cmbAdmissionID.SelectedValue),
+                out admissionID))
             {
-                MessageBox.Show("Please select an admission.");
+                UiHelper.Warn("Please select an admission.");
+                return;
+            }
+
+            if (txtReasonOfDischarge.Text.Trim().Length == 0)
+            {
+                UiHelper.Warn(
+                    "Please enter the reason of discharge.");
+
+                txtReasonOfDischarge.Focus();
                 return;
             }
 
@@ -212,59 +174,48 @@ namespace HospitalLogIn
                 "Are you sure you want to discharge this patient?",
                 "Confirm Discharge",
                 MessageBoxButtons.YesNo,
-                MessageBoxIcon.Question
-            );
+                MessageBoxIcon.Question);
 
             if (confirm != DialogResult.Yes)
                 return;
 
             try
             {
-                int admissionID = Convert.ToInt32(
-                    cmbAdmissionID.SelectedValue
-                );
-
-                using (SqlConnection con = DatabaseConnection.GetConnection())
-                using (SqlCommand cmd = new SqlCommand(
-                    "DischargePatient", con))
+                using (SqlConnection con =
+                    DatabaseConnection.GetConnection())
+                using (SqlCommand cmd =
+                    new SqlCommand("dbo.DischargePatient", con))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
 
-                    cmd.Parameters.Add("@AdmissionID", SqlDbType.Int).Value =
-                        admissionID;
+                    cmd.Parameters.Add(
+                        "@AdmissionID",
+                        SqlDbType.Int).Value = admissionID;
+
+                    cmd.Parameters.Add(
+                        "@Reason",
+                        SqlDbType.VarChar,
+                        500).Value =
+                        txtReasonOfDischarge.Text.Trim();
 
                     con.Open();
                     cmd.ExecuteNonQuery();
                 }
 
-                MessageBox.Show(
+                UiHelper.Info(
                     "Patient discharged successfully!",
-                    "Success",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Information
-                );
+                    "Success");
+
+                txtReasonOfDischarge.Clear();
 
                 LoadAdmissions();
                 LoadDischargedPatients();
-                ClearFields();
-            }
-            catch (SqlException ex)
-            {
-                MessageBox.Show(
-                    ex.Message,
-                    "Discharge Error",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning
-                );
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
-                    ex.Message,
-                    "Error",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Error
-                );
+                UiHelper.ShowError(
+                    "Discharge Error.",
+                    ex);
             }
         }
 
@@ -272,53 +223,43 @@ namespace HospitalLogIn
         {
             try
             {
-                using (SqlConnection con = DatabaseConnection.GetConnection())
-                {
-                    string query = @"
-                        SELECT
-                            d.DischargeID,
-                            d.AdmissionID,
-                            d.PatientID,
-                            p.PatientName,
-                            d.DischargeDate,
-                            d.FinalBill,
-                            d.DischargeStatus
-                        FROM Discharge_Records d
-                        INNER JOIN Patient_Records p
-                            ON d.PatientID = p.PatientID
-                        ORDER BY d.DischargeID DESC";
+                DataTable dt = Db.GetTable(@"
+                    SELECT
+                        d.DischargeID,
+                        d.AdmissionID,
+                        a.PatientID,
+                        p.PatientName,
+                        d.DischargeDate,
+                        d.FinalBill,
+                        d.DischargeStatus,
+                        d.Reason
+                    FROM Discharge_Records d
+                    INNER JOIN Admission_Records a
+                        ON a.AdmissionID = d.AdmissionID
+                    INNER JOIN Patient_Records p
+                        ON p.PatientID = a.PatientID
+                    ORDER BY d.DischargeID DESC");
 
-                    SqlDataAdapter da = new SqlDataAdapter(query, con);
-
-                    DataTable dt = new DataTable();
-                    da.Fill(dt);
-
-                    dgvDischargedPatients.DataSource = dt;
-
-                    dgvDischargedPatients.AutoSizeColumnsMode =
-                        DataGridViewAutoSizeColumnsMode.Fill;
-
-                    dgvDischargedPatients.SelectionMode =
-                        DataGridViewSelectionMode.FullRowSelect;
-
-                    dgvDischargedPatients.ReadOnly = true;
-                    dgvDischargedPatients.AllowUserToAddRows = false;
-                }
+                UiHelper.BindGrid(
+                    dgvDischargedPatients,
+                    dt);
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
-                    "Unable to load discharge records:\n" + ex.Message,
-                    "Database Error"
-                );
+                UiHelper.ShowError(
+                    "Unable to load discharge records.",
+                    ex);
             }
         }
 
-        private void btnRefresh_Click(object sender, EventArgs e)
+        private void btnRefresh_Click(
+            object sender,
+            EventArgs e)
         {
+            txtReasonOfDischarge.Clear();
+
             LoadAdmissions();
             LoadDischargedPatients();
-            ClearFields();
         }
 
         private void ClearFields()
@@ -329,17 +270,22 @@ namespace HospitalLogIn
             txtBalance.Clear();
         }
 
-        private void Discharge_Form_Load(object sender, EventArgs e)
+        private void Discharge_Form_Load(
+            object sender,
+            EventArgs e)
         {
         }
 
-        private void panel1_Paint(object sender, PaintEventArgs e)
+        private void panel1_Paint(
+            object sender,
+            PaintEventArgs e)
         {
         }
 
-        private void dgvDischargedPatients_CellContentClick(object sender, DataGridViewCellEventArgs e)
+        private void dgvDischargedPatients_CellContentClick(
+            object sender,
+            DataGridViewCellEventArgs e)
         {
-
         }
     }
 }
