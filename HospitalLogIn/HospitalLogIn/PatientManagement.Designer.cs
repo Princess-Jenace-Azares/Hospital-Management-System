@@ -108,7 +108,7 @@
             this.panel1.Name = "panel1";
             this.panel1.Size = new System.Drawing.Size(1312, 164);
             this.panel1.TabIndex = 9;
-            this.panel1.Paint += new System.Windows.Forms.PaintEventHandler(this.panel1_Paint);
+        
             // 
             // label15
             // 
@@ -415,7 +415,7 @@
             this.panel3.Name = "panel3";
             this.panel3.Size = new System.Drawing.Size(1315, 31);
             this.panel3.TabIndex = 11;
-            this.panel3.Paint += new System.Windows.Forms.PaintEventHandler(this.panel3_Paint);
+            
             // 
             // panel4
             // 

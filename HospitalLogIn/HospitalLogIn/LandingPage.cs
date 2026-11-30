@@ -1,4 +1,5 @@
-﻿using System;
+﻿
+using System;
 using System.Windows.Forms;
 
 namespace HospitalLogIn
@@ -15,7 +16,7 @@ namespace HospitalLogIn
             InitializeComponent();
 
             userRole = role;
-            Text = "Hospital Management System - " + role;
+            this.Text = "Hospital Management System - " + role;
 
             Label[] menu =
             {
@@ -34,7 +35,10 @@ namespace HospitalLogIn
             foreach (Label item in menu)
                 item.Cursor = Cursors.Hand;
 
-            // Admission and Discharge are already connected in the Designer.
+            // Remove and reconnect to prevent duplicate click events.
+            lblAdmission.Click -= lblAdmission_Click_1;
+            lblAdmission.Click += lblAdmission_Click_1;
+
             lblPatientManagement.Click += lblPatientManagement_Click;
             lblTransferRoom.Click += lblTransferRoom_Click;
             lblMedicalRecord.Click += lblMedicalRecord_Click;
@@ -61,12 +65,14 @@ namespace HospitalLogIn
             return false;
         }
 
-        private void OpenFormInPanel(
-            Form childForm,
-            params string[] fullAccessRoles)
+        private void OpenFormInPanel(Form childForm, params string[] fullAccessRoles)
         {
             try
             {
+                if (childForm == null)
+                    return;
+
+                // Remove the previous child form.
                 if (activeChildForm != null)
                 {
                     panelContent.Controls.Remove(activeChildForm);
@@ -75,134 +81,121 @@ namespace HospitalLogIn
                     activeChildForm = null;
                 }
 
+                // Apply read-only access when the role cannot edit this form.
                 if (!HasAccess(fullAccessRoles))
                     RoleAccessHelper.SetViewOnly(childForm);
 
-                activeChildForm = childForm;
-
+                // These properties are essential for embedding a form in a panel.
                 childForm.TopLevel = false;
                 childForm.FormBorderStyle = FormBorderStyle.None;
                 childForm.Dock = DockStyle.Fill;
 
+                panelContent.SuspendLayout();
+                panelContent.Controls.Clear();
                 panelContent.Controls.Add(childForm);
+
+                activeChildForm = childForm;
+
+                panelContent.Visible = true;
+                panelContent.BringToFront();
 
                 childForm.Show();
                 childForm.BringToFront();
+
+                panelContent.ResumeLayout(true);
             }
             catch (Exception ex)
             {
+                panelContent.ResumeLayout(true);
+
                 MessageBox.Show(
-                    "Unable to open the form:\n" + ex.Message,
-                    "Form Error",
+                    "Unable to display the selected form.\n\n" + ex.Message,
+                    "Form Display Error",
                     MessageBoxButtons.OK,
-                    MessageBoxIcon.Error);
+                    MessageBoxIcon.Error
+                );
             }
         }
 
-        private void lblPatientManagement_Click(
-            object sender,
-            EventArgs e)
+        private void lblPatientManagement_Click(object sender, EventArgs e)
         {
-            OpenFormInPanel(
-                new Admin_Dashboard(),
-                "Admin");
+            OpenFormInPanel(new Admin_Dashboard(), "Admin");
         }
 
-        private void lblAdmission_Click_1(
-            object sender,
-            EventArgs e)
+        private void lblAdmission_Click_1(object sender, EventArgs e)
         {
-            OpenFormInPanel(
-                new Attendant__Nurse_Dashboard(),
-                "Admin");
+            OpenFormInPanel(new Attendant__Nurse_Dashboard(), "Admin");
         }
 
-        private void lblTransferRoom_Click(
-            object sender,
-            EventArgs e)
+        private void lblTransferRoom_Click(object sender, EventArgs e)
         {
-            OpenFormInPanel(
-                new Transfer_Room());
+            OpenFormInPanel(new Transfer_Room(), "Admin");
         }
 
-        private void lblMedicalRecord_Click(
-            object sender,
-            EventArgs e)
+        private void lblMedicalRecord_Click(object sender, EventArgs e)
         {
-            OpenFormInPanel(
-                new MedicalRecord());
+            OpenFormInPanel(new MedicalRecord(), "Admin", "Billing", "Cashier");
         }
 
-        private void lblPatientServices_Click(
-            object sender,
-            EventArgs e)
+        private void lblPatientServices_Click(object sender, EventArgs e)
         {
-            OpenFormInPanel(
-                new Patient_Services_Charges(),
-                "Billing");
+            OpenFormInPanel(new Patient_Services_Charges(), "Billing");
         }
 
-        private void lblBilling_Click(
-            object sender,
-            EventArgs e)
+        private void lblBilling_Click(object sender, EventArgs e)
         {
-            OpenFormInPanel(
-                new BIllingStaff(),
-                "Billing");
+            OpenFormInPanel(new BIllingStaff(), "Billing");
         }
 
-        private void lblPayment_Click(
-            object sender,
-            EventArgs e)
+        private void lblPayment_Click(object sender, EventArgs e)
         {
-            OpenFormInPanel(
-                new Payment_Form(),
-                "Cashier");
+            OpenFormInPanel(new Payment_Form(), "Cashier");
         }
 
-        private void lblDischarge_Click(
-            object sender,
-            EventArgs e)
+        private void lblDischarge_Click(object sender, EventArgs e)
         {
-            OpenFormInPanel(
-                new Discharge_Form());
+            OpenFormInPanel(new Discharge_Form(), "Admin", "Cashier");
         }
 
-        private void lblReports_Click(
-            object sender,
-            EventArgs e)
+        private void lblReports_Click(object sender, EventArgs e)
         {
-            OpenFormInPanel(
-                new Reports_Form());
+            OpenFormInPanel(new Reports_Form(), "Admin", "Billing", "Cashier");
         }
 
-        private void lblLogOut_Click(
-            object sender,
-            EventArgs e)
+        private void lblLogOut_Click(object sender, EventArgs e)
         {
             DialogResult result = MessageBox.Show(
                 "Are you sure you want to log out?",
                 "Confirm Logout",
                 MessageBoxButtons.YesNo,
-                MessageBoxIcon.Question);
+                MessageBoxIcon.Question
+            );
 
             if (result == DialogResult.Yes)
             {
                 LoggedOut = true;
-                Close();
+                this.Close();
             }
         }
 
-        private void LandingPage_Load(
-            object sender,
-            EventArgs e)
+        private void LandingPage_Load(object sender, EventArgs e)
         {
         }
 
-        private void panel2_Paint(
-            object sender,
-            PaintEventArgs e)
+        private void panel2_Paint(object sender, PaintEventArgs e)
         {
+        }
+
+        protected override void OnFormClosed(FormClosedEventArgs e)
+        {
+            if (activeChildForm != null)
+            {
+                activeChildForm.Close();
+                activeChildForm.Dispose();
+                activeChildForm = null;
+            }
+
+            base.OnFormClosed(e);
         }
 
         private static class RoleAccessHelper
@@ -212,13 +205,13 @@ namespace HospitalLogIn
                 SetControlsViewOnly(form.Controls);
             }
 
-            private static void SetControlsViewOnly(
-                Control.ControlCollection controls)
+            private static void SetControlsViewOnly(Control.ControlCollection controls)
             {
                 foreach (Control control in controls)
                 {
-                    DataGridView grid =
-                        control as DataGridView;
+                    DataGridView grid = control as DataGridView;
+                    TextBox text = control as TextBox;
+                    Button button = control as Button;
 
                     if (grid != null)
                     {
@@ -226,54 +219,42 @@ namespace HospitalLogIn
                         grid.AllowUserToAddRows = false;
                         grid.AllowUserToDeleteRows = false;
                     }
-
-                    Button button = control as Button;
-
-                    if (button != null &&
-                        IsDataChangingButton(button.Name))
+                    else if (text != null)
                     {
-                        button.Enabled = false;
+                        text.ReadOnly = true;
+                    }
+                    else if (control is ComboBox ||
+                             control is DateTimePicker ||
+                             control is NumericUpDown ||
+                             control is CheckBox ||
+                             control is RadioButton)
+                    {
+                        control.Enabled = false;
+                    }
+                    else if (button != null)
+                    {
+                        button.Enabled =
+                            button.Name.StartsWith(
+                                "btnRefresh",
+                                StringComparison.OrdinalIgnoreCase
+                            ) ||
+                            button.Name.StartsWith(
+                                "btnSearch",
+                                StringComparison.OrdinalIgnoreCase
+                            ) ||
+                            button.Name.StartsWith(
+                                "btnPrint",
+                                StringComparison.OrdinalIgnoreCase
+                            ) ||
+                            button.Name.StartsWith(
+                                "btnLoadReport",
+                                StringComparison.OrdinalIgnoreCase
+                            );
                     }
 
                     if (control.HasChildren)
-                    {
-                        SetControlsViewOnly(
-                            control.Controls);
-                    }
+                        SetControlsViewOnly(control.Controls);
                 }
-            }
-
-            private static bool IsDataChangingButton(
-                string name)
-            {
-                string[] blockedButtons =
-                {
-                    "btnAdd",
-                    "btnUpdate",
-                    "btnDelete",
-                    "btnDischarge",
-                    "btnTransfer",
-                    "btnAddService",
-                    "btnAddMedication",
-                    "btnProcessPayment",
-                    "btnGenerateBill",
-                    "btnAddBill",
-                    "btnUpdateBill",
-                    "btnDeleteBill"
-                };
-
-                foreach (string blocked in blockedButtons)
-                {
-                    if (string.Equals(
-                        name,
-                        blocked,
-                        StringComparison.OrdinalIgnoreCase))
-                    {
-                        return true;
-                    }
-                }
-
-                return false;
             }
         }
     }

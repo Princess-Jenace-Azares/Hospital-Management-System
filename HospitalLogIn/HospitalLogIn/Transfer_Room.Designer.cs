@@ -267,7 +267,7 @@
             this.Controls.Add(this.panel2);
             this.Name = "Transfer_Room";
             this.Text = "Transfer_Room";
-      
+            this.Load += new System.EventHandler(this.Transfer_Room_Load);
             this.panel2.ResumeLayout(false);
             this.panel2.PerformLayout();
             this.panel1.ResumeLayout(false);

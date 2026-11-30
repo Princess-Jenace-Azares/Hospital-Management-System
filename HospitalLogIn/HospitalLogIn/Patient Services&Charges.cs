@@ -1,4 +1,5 @@
-﻿using System;
+﻿
+using System;
 using System.Data;
 using System.Data.SqlClient;
 using System.Windows.Forms;
@@ -7,9 +8,9 @@ namespace HospitalLogIn
 {
     public partial class Patient_Services_Charges : Form
     {
-        private decimal selectedUnitPrice = 0;
+        private decimal selectedServicePrice = 0;
         private decimal selectedMedicinePrice = 0;
-        private int selectedMedicineStock = 0;
+        private bool loading = false;
 
         public Patient_Services_Charges()
         {
@@ -18,37 +19,23 @@ namespace HospitalLogIn
             txtPatientName.ReadOnly = true;
             txtTotalAmount.ReadOnly = true;
 
-            cmbAdmissionID.DropDownStyle =
-                ComboBoxStyle.DropDownList;
-
-            cmbService.DropDownStyle =
-                ComboBoxStyle.DropDownList;
-
-            cmbMedicine.DropDownStyle =
-                ComboBoxStyle.DropDownList;
+            cmbAdmissionID.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbService.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbMedicine.DropDownStyle = ComboBoxStyle.DropDownList;
 
             btnAddService.Click += btnAddService_Click;
             btnAddMedication.Click += btnAddMedication_Click;
             btnClear.Click += btnClear_Click;
 
-            cmbService.SelectedIndexChanged +=
-                cmbService_SelectedIndexChanged;
+            cmbAdmissionID.SelectedIndexChanged += cmbAdmissionID_SelectedIndexChanged;
+            cmbService.SelectedIndexChanged += cmbService_SelectedIndexChanged;
+            cmbMedicine.SelectedIndexChanged += cmbMedicine_SelectedIndexChanged;
+            txtQuantity.TextChanged += txtQuantity_TextChanged;
 
-            cmbAdmissionID.SelectedIndexChanged +=
-                cmbAdmissionID_SelectedIndexChanged;
-
-            cmbMedicine.SelectedIndexChanged +=
-                cmbMedicine_SelectedIndexChanged;
-
-            txtQuantity.TextChanged +=
-                txtQuantity_TextChanged;
-
-            this.Shown += Patient_Services_Charges_Shown;
+            this.Load += Patient_Services_Charges_Load;
         }
 
-        private void Patient_Services_Charges_Shown(
-            object sender,
-            EventArgs e)
+        private void Patient_Services_Charges_Load(object sender, EventArgs e)
         {
             LoadActiveAdmissions();
             LoadServiceCatalog();
@@ -61,6 +48,8 @@ namespace HospitalLogIn
         {
             try
             {
+                loading = true;
+
                 DataTable dt = Db.GetTable(@"
                     SELECT
                         a.AdmissionID,
@@ -70,7 +59,7 @@ namespace HospitalLogIn
                             + ' - ' + p.PatientName AS AdmissionInfo
                     FROM Admission_Records a
                     INNER JOIN Patient_Records p
-                        ON a.PatientID = p.PatientID
+                        ON p.PatientID = a.PatientID
                     WHERE a.Status = 'Admitted'
                     ORDER BY a.AdmissionID DESC");
 
@@ -84,9 +73,11 @@ namespace HospitalLogIn
             }
             catch (Exception ex)
             {
-                UiHelper.ShowError(
-                    "Unable to load active admissions.",
-                    ex);
+                UiHelper.ShowError("Unable to load active admissions.", ex);
+            }
+            finally
+            {
+                loading = false;
             }
         }
 
@@ -105,13 +96,12 @@ namespace HospitalLogIn
                 cmbService.DataSource = dt;
                 cmbService.SelectedIndex = -1;
 
-                selectedUnitPrice = 0;
+                selectedServicePrice = 0;
+                txtTotalAmount.Clear();
             }
             catch (Exception ex)
             {
-                UiHelper.ShowError(
-                    "Unable to load the service catalog.",
-                    ex);
+                UiHelper.ShowError("Unable to load service catalog.", ex);
             }
         }
 
@@ -120,12 +110,9 @@ namespace HospitalLogIn
             try
             {
                 DataTable dt = Db.GetTable(@"
-                    SELECT
-                        MedicineID,
-                        MedicineName,
-                        UnitPrice,
-                        Stock
+                    SELECT MedicineID, MedicineName, UnitPrice, Stock
                     FROM Medicine_Catalog
+                    WHERE Stock > 0
                     ORDER BY MedicineName");
 
                 cmbMedicine.DataSource = null;
@@ -135,110 +122,93 @@ namespace HospitalLogIn
                 cmbMedicine.SelectedIndex = -1;
 
                 selectedMedicinePrice = 0;
-                selectedMedicineStock = 0;
             }
             catch (Exception ex)
             {
-                UiHelper.ShowError(
-                    "Unable to load the medicine catalog.",
-                    ex);
+                UiHelper.ShowError("Unable to load medicine catalog.", ex);
             }
         }
 
-        private void cmbAdmissionID_SelectedIndexChanged(
-            object sender,
-            EventArgs e)
+        private void cmbAdmissionID_SelectedIndexChanged(object sender, EventArgs e)
         {
-            DataRowView row =
-                cmbAdmissionID.SelectedItem as DataRowView;
+            if (loading)
+                return;
 
-            if (cmbAdmissionID.SelectedIndex == -1 ||
-                row == null)
+            DataRowView row = cmbAdmissionID.SelectedItem as DataRowView;
+
+            if (row == null)
             {
                 txtPatientName.Clear();
                 return;
             }
 
-            txtPatientName.Text =
-                Convert.ToString(row["PatientName"]);
+            txtPatientName.Text = Convert.ToString(row["PatientName"]);
+
+            LoadServices();
+            LoadMedications();
         }
 
-        private void cmbService_SelectedIndexChanged(
-            object sender,
-            EventArgs e)
+        private void cmbService_SelectedIndexChanged(object sender, EventArgs e)
         {
-            selectedUnitPrice = 0;
+            selectedServicePrice = 0;
 
-            DataRowView row =
-                cmbService.SelectedItem as DataRowView;
+            DataRowView row = cmbService.SelectedItem as DataRowView;
 
             if (row != null)
-            {
-                selectedUnitPrice =
-                    Convert.ToDecimal(row["UnitPrice"]);
-            }
+                selectedServicePrice = Convert.ToDecimal(row["UnitPrice"]);
 
-            if (cmbService.SelectedIndex >= 0 &&
-                string.IsNullOrWhiteSpace(txtQuantity.Text))
-            {
-                txtQuantity.Text = "1";
-            }
-
-            CalculateTotal();
+            CalculateServiceTotal();
         }
 
-        private void cmbMedicine_SelectedIndexChanged(
-            object sender,
-            EventArgs e)
+        private void cmbMedicine_SelectedIndexChanged(object sender, EventArgs e)
         {
             selectedMedicinePrice = 0;
-            selectedMedicineStock = 0;
 
-            DataRowView row =
-                cmbMedicine.SelectedItem as DataRowView;
+            DataRowView row = cmbMedicine.SelectedItem as DataRowView;
 
             if (row != null)
-            {
-                selectedMedicinePrice =
-                    Convert.ToDecimal(row["UnitPrice"]);
-
-                selectedMedicineStock =
-                    Convert.ToInt32(row["Stock"]);
-            }
+                selectedMedicinePrice = Convert.ToDecimal(row["UnitPrice"]);
         }
 
-        private void txtQuantity_TextChanged(
-            object sender,
-            EventArgs e)
+        private void txtQuantity_TextChanged(object sender, EventArgs e)
         {
-            CalculateTotal();
+            CalculateServiceTotal();
         }
 
-        private void CalculateTotal()
+        private void CalculateServiceTotal()
         {
             int quantity;
 
-            if (selectedUnitPrice > 0 &&
-                int.TryParse(txtQuantity.Text, out quantity) &&
-                quantity > 0)
+            if (selectedServicePrice <= 0 ||
+                !int.TryParse(txtQuantity.Text, out quantity) ||
+                quantity <= 0)
             {
-                decimal total =
-                    selectedUnitPrice * quantity;
+                txtTotalAmount.Text = "";
+                return;
+            }
 
-                txtTotalAmount.Text =
-                    total.ToString("0.00");
-            }
-            else
+            txtTotalAmount.Text =
+                (selectedServicePrice * quantity).ToString("N2");
+        }
+
+        private bool GetSelectedAdmission(out int admissionID)
+        {
+            admissionID = 0;
+
+            if (!int.TryParse(Convert.ToString(cmbAdmissionID.SelectedValue), out admissionID))
             {
-                txtTotalAmount.Clear();
+                UiHelper.Warn("Please select an active admission first.");
+                return false;
             }
+
+            return true;
         }
 
         private void LoadServices()
         {
             try
             {
-                DataTable dt = Db.GetTable(@"
+                string sql = @"
                     SELECT
                         s.ServiceID,
                         s.AdmissionID,
@@ -253,15 +223,14 @@ namespace HospitalLogIn
                         ON a.AdmissionID = s.AdmissionID
                     INNER JOIN Patient_Records p
                         ON p.PatientID = a.PatientID
-                    ORDER BY s.ServiceID DESC");
+                    ORDER BY s.ServiceID DESC";
 
+                DataTable dt = Db.GetTable(sql);
                 UiHelper.BindGrid(dgvServices, dt);
             }
             catch (Exception ex)
             {
-                UiHelper.ShowError(
-                    "Unable to load service records.",
-                    ex);
+                UiHelper.ShowError("Unable to load service records.", ex);
             }
         }
 
@@ -269,7 +238,7 @@ namespace HospitalLogIn
         {
             try
             {
-                DataTable dt = Db.GetTable(@"
+                string sql = @"
                     SELECT
                         m.MedicationID,
                         m.AdmissionID,
@@ -284,56 +253,34 @@ namespace HospitalLogIn
                         ON a.AdmissionID = m.AdmissionID
                     INNER JOIN Patient_Records p
                         ON p.PatientID = a.PatientID
-                    ORDER BY m.MedicationID DESC");
+                    ORDER BY m.MedicationID DESC";
 
+                DataTable dt = Db.GetTable(sql);
                 UiHelper.BindGrid(dgvMedications, dt);
             }
             catch (Exception ex)
             {
-                UiHelper.ShowError(
-                    "Unable to load medication records.",
-                    ex);
+                UiHelper.ShowError("Unable to load medication records.", ex);
             }
         }
 
-        private bool TryGetSelectedAdmission(
-            out int admissionID)
-        {
-            admissionID = 0;
-
-            if (!int.TryParse(
-                Convert.ToString(cmbAdmissionID.SelectedValue),
-                out admissionID))
-            {
-                UiHelper.Warn("Please select an active admission.");
-                return false;
-            }
-
-            return true;
-        }
-
-        private void btnAddService_Click(
-            object sender,
-            EventArgs e)
+        private void btnAddService_Click(object sender, EventArgs e)
         {
             int admissionID;
             int quantity;
 
-            if (!TryGetSelectedAdmission(out admissionID))
+            if (!GetSelectedAdmission(out admissionID))
                 return;
 
-            if (cmbService.SelectedIndex == -1 ||
-                selectedUnitPrice <= 0)
+            if (cmbService.SelectedIndex < 0)
             {
                 UiHelper.Warn("Please select a service.");
                 return;
             }
 
-            if (!int.TryParse(txtQuantity.Text, out quantity) ||
-                quantity <= 0)
+            if (!int.TryParse(txtQuantity.Text, out quantity) || quantity <= 0)
             {
-                UiHelper.Warn("Please enter a valid quantity.");
-                txtQuantity.Focus();
+                UiHelper.Warn("Please enter a quantity greater than zero.");
                 return;
             }
 
@@ -348,192 +295,176 @@ namespace HospitalLogIn
                         UnitPrice
                     )
                     SELECT
-                        a.AdmissionID,
-                        @service,
+                        @admissionID,
+                        ServiceName,
                         @quantity,
-                        @price
-                    FROM Admission_Records a
-                    WHERE a.AdmissionID = @admissionID
-                      AND a.Status = 'Admitted'",
-                    Db.P("@service", Convert.ToString(cmbService.SelectedValue)),
+                        UnitPrice
+                    FROM Service_Catalog
+                    WHERE ServiceName = @serviceName",
+                    Db.P("@admissionID", admissionID),
                     Db.P("@quantity", quantity),
-                    Db.Dec("@price", selectedUnitPrice),
-                    Db.P("@admissionID", admissionID));
+                    Db.P("@serviceName", Convert.ToString(cmbService.SelectedValue))
+                );
 
                 if (rows == 0)
                 {
-                    UiHelper.Warn(
-                        "The selected admission is no longer active. Refresh and select another admission.");
-
-                    LoadActiveAdmissions();
+                    UiHelper.Warn("The selected service was not found in the service catalog.");
                     return;
                 }
 
-                UiHelper.Info(
-                    "Service added successfully!\n\n" +
-                    "Patient: " + txtPatientName.Text +
-                    "\nService: " + Convert.ToString(cmbService.SelectedValue) +
-                    "\nQuantity: " + quantity +
-                    "\nUnit Price: " + selectedUnitPrice.ToString("N2") +
-                    "\nTotal Amount: " +
-                    (selectedUnitPrice * quantity).ToString("N2"),
-                    "Success");
+                UiHelper.Info("Service charge added successfully.", "Success");
 
                 LoadServices();
-                ClearServiceFields();
+
+                txtQuantity.Clear();
+                txtTotalAmount.Clear();
+                cmbService.SelectedIndex = -1;
+                selectedServicePrice = 0;
             }
             catch (Exception ex)
             {
-                UiHelper.ShowError("Add Service Error.", ex);
+                UiHelper.ShowError("Unable to add service charge.", ex);
             }
         }
 
-        private void btnAddMedication_Click(
-            object sender,
-            EventArgs e)
+        private void btnAddMedication_Click(object sender, EventArgs e)
         {
             int admissionID;
+            int medicineID;
             int quantity;
 
-            if (!TryGetSelectedAdmission(out admissionID))
+            if (!GetSelectedAdmission(out admissionID))
                 return;
 
-            if (cmbMedicine.SelectedIndex == -1)
+            if (!int.TryParse(Convert.ToString(cmbMedicine.SelectedValue), out medicineID))
             {
                 UiHelper.Warn("Please select a medicine.");
                 return;
             }
 
-            if (!int.TryParse(txtMedQuantity.Text, out quantity) ||
-                quantity <= 0)
+            if (!int.TryParse(txtMedQuantity.Text, out quantity) || quantity <= 0)
             {
                 UiHelper.Warn("Please enter a valid medicine quantity.");
-                txtMedQuantity.Focus();
                 return;
             }
-
-            if (quantity > selectedMedicineStock)
-            {
-                UiHelper.Warn(
-                    "Not enough medicine stock. Available stock: " +
-                    selectedMedicineStock);
-
-                return;
-            }
-
-            int medicineID =
-                Convert.ToInt32(cmbMedicine.SelectedValue);
-
-            string medicineName =
-                Convert.ToString(cmbMedicine.Text);
 
             try
             {
-                using (SqlConnection con =
-                    DatabaseConnection.GetConnection())
-                using (SqlCommand cmd = new SqlCommand(@"
-                    SET XACT_ABORT ON;
-                    BEGIN TRANSACTION;
-
-                    UPDATE Medicine_Catalog WITH (UPDLOCK, HOLDLOCK)
-                    SET Stock = Stock - @quantity
-                    WHERE MedicineID = @medicineID
-                      AND Stock >= @quantity;
-
-                    IF @@ROWCOUNT = 0
-                        THROW 50070, 'Not enough medicine stock or medicine not found.', 1;
-
-                    INSERT INTO Medication_Records
-                    (
-                        AdmissionID,
-                        MedicineID,
-                        MedicineName,
-                        Quantity,
-                        UnitPrice
-                    )
-                    SELECT
-                        a.AdmissionID,
-                        m.MedicineID,
-                        m.MedicineName,
-                        @quantity,
-                        m.UnitPrice
-                    FROM Admission_Records a
-                    CROSS JOIN Medicine_Catalog m
-                    WHERE a.AdmissionID = @admissionID
-                      AND a.Status = 'Admitted'
-                      AND m.MedicineID = @medicineID;
-
-                    IF @@ROWCOUNT = 0
-                        THROW 50071, 'Admission is no longer active.', 1;
-
-                    COMMIT TRANSACTION;", con))
+                using (SqlConnection con = DatabaseConnection.GetConnection())
                 {
-                    cmd.Parameters.Add("@quantity", SqlDbType.Int).Value =
-                        quantity;
-
-                    cmd.Parameters.Add("@medicineID", SqlDbType.Int).Value =
-                        medicineID;
-
-                    cmd.Parameters.Add("@admissionID", SqlDbType.Int).Value =
-                        admissionID;
-
                     con.Open();
-                    cmd.ExecuteNonQuery();
+
+                    using (SqlTransaction transaction = con.BeginTransaction())
+                    {
+                        try
+                        {
+                            decimal unitPrice;
+                            string medicineName;
+                            int availableStock;
+
+                            using (SqlCommand getMedicine = new SqlCommand(@"
+                                SELECT MedicineName, UnitPrice, Stock
+                                FROM Medicine_Catalog WITH (UPDLOCK, ROWLOCK)
+                                WHERE MedicineID = @id",
+                                con, transaction))
+                            {
+                                getMedicine.Parameters.Add("@id", SqlDbType.Int).Value = medicineID;
+
+                                using (SqlDataReader reader = getMedicine.ExecuteReader())
+                                {
+                                    if (!reader.Read())
+                                        throw new Exception("Medicine was not found.");
+
+                                    medicineName = Convert.ToString(reader["MedicineName"]);
+                                    unitPrice = Convert.ToDecimal(reader["UnitPrice"]);
+                                    availableStock = Convert.ToInt32(reader["Stock"]);
+                                }
+                            }
+
+                            if (availableStock < quantity)
+                                throw new Exception("Not enough stock. Available stock: " + availableStock);
+
+                            using (SqlCommand updateStock = new SqlCommand(@"
+                                UPDATE Medicine_Catalog
+                                SET Stock = Stock - @quantity
+                                WHERE MedicineID = @id
+                                  AND Stock >= @quantity",
+                                con, transaction))
+                            {
+                                updateStock.Parameters.Add("@quantity", SqlDbType.Int).Value = quantity;
+                                updateStock.Parameters.Add("@id", SqlDbType.Int).Value = medicineID;
+
+                                if (updateStock.ExecuteNonQuery() == 0)
+                                    throw new Exception("Unable to update medicine stock.");
+                            }
+
+                            using (SqlCommand insertMedicine = new SqlCommand(@"
+                                INSERT INTO Medication_Records
+                                (
+                                    AdmissionID,
+                                    MedicineID,
+                                    MedicineName,
+                                    Quantity,
+                                    UnitPrice
+                                )
+                                VALUES
+                                (
+                                    @admissionID,
+                                    @medicineID,
+                                    @medicineName,
+                                    @quantity,
+                                    @unitPrice
+                                )",
+                                con, transaction))
+                            {
+                                insertMedicine.Parameters.Add("@admissionID", SqlDbType.Int).Value = admissionID;
+                                insertMedicine.Parameters.Add("@medicineID", SqlDbType.Int).Value = medicineID;
+                                insertMedicine.Parameters.Add("@medicineName", SqlDbType.VarChar, 150).Value = medicineName;
+                                insertMedicine.Parameters.Add("@quantity", SqlDbType.Int).Value = quantity;
+
+                                SqlParameter price = insertMedicine.Parameters.Add("@unitPrice", SqlDbType.Decimal);
+                                price.Precision = 10;
+                                price.Scale = 2;
+                                price.Value = unitPrice;
+
+                                insertMedicine.ExecuteNonQuery();
+                            }
+
+                            transaction.Commit();
+                        }
+                        catch
+                        {
+                            transaction.Rollback();
+                            throw;
+                        }
+                    }
                 }
 
-                UiHelper.Info(
-                    "Medication recorded successfully!\n\n" +
-                    "Patient: " + txtPatientName.Text +
-                    "\nMedicine: " + medicineName +
-                    "\nQuantity: " + quantity +
-                    "\nUnit Price: " + selectedMedicinePrice.ToString("N2") +
-                    "\nTotal: " +
-                    (selectedMedicinePrice * quantity).ToString("N2"),
-                    "Success");
+                UiHelper.Info("Medication added and medicine stock updated.", "Success");
 
-                LoadMedications();
                 LoadMedicineCatalog();
-
+                LoadMedications();
                 txtMedQuantity.Clear();
             }
             catch (Exception ex)
             {
-                UiHelper.ShowError(
-                    "Unable to record medication.",
-                    ex);
+                UiHelper.ShowError("Unable to add medication.", ex);
             }
         }
 
-        private void btnClear_Click(
-            object sender,
-            EventArgs e)
+        private void btnClear_Click(object sender, EventArgs e)
         {
-            ClearServiceFields();
-            txtMedQuantity.Clear();
-            cmbMedicine.SelectedIndex = -1;
-        }
-
-        private void ClearServiceFields()
-        {
-            cmbAdmissionID.SelectedIndex = -1;
             cmbService.SelectedIndex = -1;
-
-            txtPatientName.Clear();
+            cmbMedicine.SelectedIndex = -1;
             txtQuantity.Clear();
+            txtMedQuantity.Clear();
             txtTotalAmount.Clear();
 
-            selectedUnitPrice = 0;
+            selectedServicePrice = 0;
+            selectedMedicinePrice = 0;
         }
 
-        private void Patient_Services_Charges_Load(
-            object sender,
-            EventArgs e)
-        {
-        }
-
-        private void panel1_Paint(
-            object sender,
-            PaintEventArgs e)
+        private void panel1_Paint(object sender, PaintEventArgs e)
         {
         }
     }

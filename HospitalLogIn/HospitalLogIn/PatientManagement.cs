@@ -1,4 +1,5 @@
-﻿using System;
+﻿
+using System;
 using System.Data;
 using System.Data.SqlClient;
 using System.Windows.Forms;
@@ -11,31 +12,23 @@ namespace HospitalLogIn
         {
             InitializeComponent();
 
+            txtPatientID.ReadOnly = true;
+            dtpDateOfBirth.MaxDate = DateTime.Today;
+
             cmbGender.Items.Clear();
-            cmbGender.Items.AddRange(new object[]
-            {
-                "Male",
-                "Female"
-            });
+            cmbGender.Items.AddRange(new object[] { "Male", "Female" });
 
             cmbCivilStatus.Items.Clear();
             cmbCivilStatus.Items.AddRange(new object[]
             {
-                "Single",
-                "Married",
-                "Widowed",
-                "Separated"
+                "Single", "Married", "Widowed", "Separated"
             });
 
             cmbBloodType.Items.Clear();
             cmbBloodType.Items.AddRange(new object[]
             {
-                "A+", "A-", "B+", "B-",
-                "AB+", "AB-", "O+", "O-"
+                "A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"
             });
-
-            txtPatientID.ReadOnly = true;
-            dtpDateOfBirth.MaxDate = DateTime.Today;
 
             btnAdd.Click += btnAdd_Click;
             btnUpdate.Click += btnUpdate_Click;
@@ -49,6 +42,37 @@ namespace HospitalLogIn
         private void Admin_Dashboard_Shown(object sender, EventArgs e)
         {
             LoadPatients();
+        }
+
+        private void Admin_Dashboard_Load(object sender, EventArgs e)
+        {
+            LoadPatients();
+        }
+
+        private bool TryOptionalDecimal(TextBox box, string fieldName, out object value)
+        {
+            value = DBNull.Value;
+
+            if (string.IsNullOrWhiteSpace(box.Text))
+                return true;
+
+            decimal number;
+
+            if (!decimal.TryParse(box.Text.Trim(), out number) || number < 0)
+            {
+                MessageBox.Show(
+                    fieldName + " must be a valid non-negative number.",
+                    "Invalid Input",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning
+                );
+
+                box.Focus();
+                return false;
+            }
+
+            value = number;
+            return true;
         }
 
         private void LoadPatients()
@@ -76,15 +100,6 @@ namespace HospitalLogIn
                     ORDER BY PatientID DESC");
 
                 UiHelper.BindGrid(dgvPatients, dt);
-
-                dgvPatients.Columns["PatientID"].HeaderText = "Patient ID";
-                dgvPatients.Columns["PatientName"].HeaderText = "Patient Name";
-                dgvPatients.Columns["DateOfBirth"].HeaderText = "Date of Birth";
-                dgvPatients.Columns["CivilStatus"].HeaderText = "Civil Status";
-                dgvPatients.Columns["BloodType"].HeaderText = "Blood Type";
-                dgvPatients.Columns["RegistrationDate"].HeaderText = "Registration Date";
-
-                dgvPatients.ClearSelection();
             }
             catch (Exception ex)
             {
@@ -101,7 +116,7 @@ namespace HospitalLogIn
                 return false;
             }
 
-            if (cmbGender.SelectedIndex == -1)
+            if (cmbGender.SelectedIndex < 0)
             {
                 UiHelper.Warn("Please select the patient's gender.");
                 cmbGender.Focus();
@@ -117,55 +132,26 @@ namespace HospitalLogIn
             return true;
         }
 
-        private bool TryGetMeasurements(
+        private bool GetMeasurements(
             out object height,
             out object weight,
             out object temperature)
         {
-            height = DBNull.Value;
-            weight = DBNull.Value;
-            temperature = DBNull.Value;
-
-            decimal number;
-
-            if (txtHeight.Text.Trim().Length > 0)
+            if (!TryOptionalDecimal(txtHeight, "Height", out height))
             {
-                if (!decimal.TryParse(txtHeight.Text.Trim(), out number) ||
-                    number <= 0 || number > 300)
-                {
-                    UiHelper.Warn("Please enter a valid height in centimeters.");
-                    txtHeight.Focus();
-                    return false;
-                }
-
-                height = number;
+                weight = null;
+                temperature = null;
+                return false;
             }
 
-            if (txtWeight.Text.Trim().Length > 0)
+            if (!TryOptionalDecimal(txtWeight, "Weight", out weight))
             {
-                if (!decimal.TryParse(txtWeight.Text.Trim(), out number) ||
-                    number <= 0 || number > 500)
-                {
-                    UiHelper.Warn("Please enter a valid weight in kilograms.");
-                    txtWeight.Focus();
-                    return false;
-                }
-
-                weight = number;
+                temperature = null;
+                return false;
             }
 
-            if (txtTemperature.Text.Trim().Length > 0)
-            {
-                if (!decimal.TryParse(txtTemperature.Text.Trim(), out number) ||
-                    number < 30 || number > 45)
-                {
-                    UiHelper.Warn("Please enter a valid body temperature.");
-                    txtTemperature.Focus();
-                    return false;
-                }
-
-                temperature = number;
-            }
+            if (!TryOptionalDecimal(txtTemperature, "Temperature", out temperature))
+                return false;
 
             return true;
         }
@@ -175,19 +161,14 @@ namespace HospitalLogIn
             if (!ValidatePatient())
                 return;
 
-            object height;
-            object weight;
-            object temperature;
+            object height, weight, temperature;
 
-            if (!TryGetMeasurements(
-                out height,
-                out weight,
-                out temperature))
+            if (!GetMeasurements(out height, out weight, out temperature))
                 return;
 
             try
             {
-                string sql = @"
+                Db.Execute(@"
                     INSERT INTO Patient_Records
                     (
                         PatientName,
@@ -215,12 +196,9 @@ namespace HospitalLogIn
                         @height,
                         @weight,
                         @temperature,
-                        @brought,
+                        @broughtBy,
                         @relation
-                    )";
-
-                Db.Execute(
-                    sql,
+                    )",
                     Db.P("@name", txtPatientName.Text.Trim()),
                     Db.P("@dob", dtpDateOfBirth.Value.Date),
                     Db.P("@gender", cmbGender.Text),
@@ -231,7 +209,7 @@ namespace HospitalLogIn
                     Db.P("@height", height),
                     Db.P("@weight", weight),
                     Db.P("@temperature", temperature),
-                    Db.P("@brought", UiHelper.NullIfEmpty(txtBroughtBy.Text)),
+                    Db.P("@broughtBy", UiHelper.NullIfEmpty(txtBroughtBy.Text)),
                     Db.P("@relation", UiHelper.NullIfEmpty(txtRelation.Text))
                 );
 
@@ -259,19 +237,14 @@ namespace HospitalLogIn
             if (!ValidatePatient())
                 return;
 
-            object height;
-            object weight;
-            object temperature;
+            object height, weight, temperature;
 
-            if (!TryGetMeasurements(
-                out height,
-                out weight,
-                out temperature))
+            if (!GetMeasurements(out height, out weight, out temperature))
                 return;
 
             try
             {
-                string sql = @"
+                int rows = Db.Execute(@"
                     UPDATE Patient_Records
                     SET
                         PatientName = @name,
@@ -284,12 +257,9 @@ namespace HospitalLogIn
                         Height = @height,
                         Weight = @weight,
                         Temperature = @temperature,
-                        BroughtBy = @brought,
+                        BroughtBy = @broughtBy,
                         Relation = @relation
-                    WHERE PatientID = @id";
-
-                int result = Db.Execute(
-                    sql,
+                    WHERE PatientID = @id",
                     Db.P("@name", txtPatientName.Text.Trim()),
                     Db.P("@dob", dtpDateOfBirth.Value.Date),
                     Db.P("@gender", cmbGender.Text),
@@ -300,12 +270,12 @@ namespace HospitalLogIn
                     Db.P("@height", height),
                     Db.P("@weight", weight),
                     Db.P("@temperature", temperature),
-                    Db.P("@brought", UiHelper.NullIfEmpty(txtBroughtBy.Text)),
+                    Db.P("@broughtBy", UiHelper.NullIfEmpty(txtBroughtBy.Text)),
                     Db.P("@relation", UiHelper.NullIfEmpty(txtRelation.Text)),
                     Db.P("@id", patientID)
                 );
 
-                if (result > 0)
+                if (rows > 0)
                     UiHelper.Info("Patient updated successfully.", "Success");
                 else
                     UiHelper.Warn("Patient record was not found.");
@@ -329,43 +299,36 @@ namespace HospitalLogIn
                 return;
             }
 
-            DialogResult confirm = MessageBox.Show(
-                "Permanently delete this patient and all related hospital records?\n\n" +
-                "This includes admissions, room transfers, services, medicines, " +
-                "bills, payments, and discharge records.\n\n" +
-                "This action cannot be undone.",
+            DialogResult answer = MessageBox.Show(
+                "Permanently delete this patient and all related admissions, " +
+                "services, medicines, room transfers, bills, payments, and discharge records?",
                 "Confirm Permanent Deletion",
                 MessageBoxButtons.YesNo,
-                MessageBoxIcon.Warning);
+                MessageBoxIcon.Warning
+            );
 
-            if (confirm != DialogResult.Yes)
+            if (answer != DialogResult.Yes)
                 return;
 
             try
             {
-                int result = Db.Execute(
+                // The database foreign keys are configured with ON DELETE CASCADE.
+                int rows = Db.Execute(
                     "DELETE FROM Patient_Records WHERE PatientID = @id",
-                    Db.P("@id", patientID));
+                    Db.P("@id", patientID)
+                );
 
-                if (result > 0)
-                {
-                    UiHelper.Info(
-                        "Patient and related records were permanently deleted.",
-                        "Deletion Successful");
-                }
+                if (rows > 0)
+                    UiHelper.Info("Patient and related records were permanently deleted.", "Deleted");
                 else
-                {
                     UiHelper.Warn("Patient record was not found.");
-                }
 
                 LoadPatients();
                 ClearFields();
             }
             catch (Exception ex)
             {
-                UiHelper.ShowError(
-                    "Unable to delete patient. Check the database foreign-key relationships.",
-                    ex);
+                UiHelper.ShowError("Unable to delete patient.", ex);
             }
         }
 
@@ -375,56 +338,30 @@ namespace HospitalLogIn
             ClearFields();
         }
 
-        private void dgvPatients_CellClick(
-            object sender,
-            DataGridViewCellEventArgs e)
+        private void dgvPatients_CellClick(object sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex < 0)
                 return;
 
             DataGridViewRow row = dgvPatients.Rows[e.RowIndex];
 
-            txtPatientID.Text =
-                Convert.ToString(row.Cells["PatientID"].Value);
-
-            txtPatientName.Text =
-                Convert.ToString(row.Cells["PatientName"].Value);
+            txtPatientID.Text = Convert.ToString(row.Cells["PatientID"].Value);
+            txtPatientName.Text = Convert.ToString(row.Cells["PatientName"].Value);
 
             if (row.Cells["DateOfBirth"].Value != DBNull.Value)
-            {
-                dtpDateOfBirth.Value =
-                    Convert.ToDateTime(row.Cells["DateOfBirth"].Value);
-            }
+                dtpDateOfBirth.Value = Convert.ToDateTime(row.Cells["DateOfBirth"].Value);
 
-            cmbGender.Text =
-                Convert.ToString(row.Cells["Gender"].Value);
+            UiHelper.SelectItem(cmbGender, Convert.ToString(row.Cells["Gender"].Value));
+            UiHelper.SelectItem(cmbCivilStatus, Convert.ToString(row.Cells["CivilStatus"].Value));
+            UiHelper.SelectItem(cmbBloodType, Convert.ToString(row.Cells["BloodType"].Value));
 
-            cmbCivilStatus.Text =
-                Convert.ToString(row.Cells["CivilStatus"].Value);
-
-            txtAddress.Text =
-                Convert.ToString(row.Cells["Address"].Value);
-
-            cmbBloodType.Text =
-                Convert.ToString(row.Cells["BloodType"].Value);
-
-            txtAllergy.Text =
-                Convert.ToString(row.Cells["Allergy"].Value);
-
-            txtHeight.Text =
-                UiHelper.FormatValue(row.Cells["Height"].Value);
-
-            txtWeight.Text =
-                UiHelper.FormatValue(row.Cells["Weight"].Value);
-
-            txtTemperature.Text =
-                UiHelper.FormatValue(row.Cells["Temperature"].Value);
-
-            txtBroughtBy.Text =
-                Convert.ToString(row.Cells["BroughtBy"].Value);
-
-            txtRelation.Text =
-                Convert.ToString(row.Cells["Relation"].Value);
+            txtAddress.Text = Convert.ToString(row.Cells["Address"].Value);
+            txtAllergy.Text = Convert.ToString(row.Cells["Allergy"].Value);
+            txtHeight.Text = Convert.ToString(row.Cells["Height"].Value);
+            txtWeight.Text = Convert.ToString(row.Cells["Weight"].Value);
+            txtTemperature.Text = Convert.ToString(row.Cells["Temperature"].Value);
+            txtBroughtBy.Text = Convert.ToString(row.Cells["BroughtBy"].Value);
+            txtRelation.Text = Convert.ToString(row.Cells["Relation"].Value);
         }
 
         private void ClearFields()
@@ -444,21 +381,7 @@ namespace HospitalLogIn
             cmbBloodType.SelectedIndex = -1;
 
             dtpDateOfBirth.Value = DateTime.Today;
-
             dgvPatients.ClearSelection();
-        }
-
-        private void Admin_Dashboard_Load(object sender, EventArgs e)
-        {
-            LoadPatients();
-        }
-
-        private void panel1_Paint(object sender, PaintEventArgs e)
-        {
-        }
-
-        private void panel3_Paint(object sender, PaintEventArgs e)
-        {
         }
     }
 }

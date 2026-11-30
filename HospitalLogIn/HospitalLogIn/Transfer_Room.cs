@@ -233,5 +233,11 @@ namespace HospitalLogIn
             cmbNewRoom.DataSource = null;
             cmbNewRoom.Items.Clear();
         }
+
+        private void Transfer_Room_Load(object sender, EventArgs e)
+        {
+            // The Shown event already loads the admissions and transfer history.
+        }
+      
     }
 }
