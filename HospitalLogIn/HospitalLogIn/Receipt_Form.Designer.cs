@@ -41,6 +41,8 @@
             this.btnClose = new System.Windows.Forms.Button();
             this.printDocument1 = new System.Drawing.Printing.PrintDocument();
             this.printPreviewDialog1 = new System.Windows.Forms.PrintPreviewDialog();
+            this.lblDiscount = new System.Windows.Forms.Label();
+            this.lblBalance = new System.Windows.Forms.Label();
             this.panel2.SuspendLayout();
             this.SuspendLayout();
             // 
@@ -106,9 +108,9 @@
             this.lblPaymentMethod.AutoSize = true;
             this.lblPaymentMethod.Location = new System.Drawing.Point(636, 40);
             this.lblPaymentMethod.Name = "lblPaymentMethod";
-            this.lblPaymentMethod.Size = new System.Drawing.Size(90, 13);
+            this.lblPaymentMethod.Size = new System.Drawing.Size(117, 13);
             this.lblPaymentMethod.TabIndex = 27;
-            this.lblPaymentMethod.Text = "Payment Method:";
+            this.lblPaymentMethod.Text = "Payment Method: Cash";
             // 
             // lblAmountPaid
             // 
@@ -152,12 +154,32 @@
             this.printPreviewDialog1.Name = "printPreviewDialog1";
             this.printPreviewDialog1.Visible = false;
             // 
+            // lblDiscount
+            // 
+            this.lblDiscount.AutoSize = true;
+            this.lblDiscount.Location = new System.Drawing.Point(636, 139);
+            this.lblDiscount.Name = "lblDiscount";
+            this.lblDiscount.Size = new System.Drawing.Size(52, 13);
+            this.lblDiscount.TabIndex = 31;
+            this.lblDiscount.Text = "Discount:";
+            // 
+            // lblBalance
+            // 
+            this.lblBalance.AutoSize = true;
+            this.lblBalance.Location = new System.Drawing.Point(636, 188);
+            this.lblBalance.Name = "lblBalance";
+            this.lblBalance.Size = new System.Drawing.Size(49, 13);
+            this.lblBalance.TabIndex = 32;
+            this.lblBalance.Text = "Balance:";
+            // 
             // Receipt_Form
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(255)))), ((int)(((byte)(192)))));
+            this.BackColor = System.Drawing.Color.White;
             this.ClientSize = new System.Drawing.Size(1310, 581);
+            this.Controls.Add(this.lblBalance);
+            this.Controls.Add(this.lblDiscount);
             this.Controls.Add(this.btnClose);
             this.Controls.Add(this.btnPrint);
             this.Controls.Add(this.lblAmountPaid);
@@ -191,5 +213,7 @@
         private System.Windows.Forms.Button btnClose;
         private System.Drawing.Printing.PrintDocument printDocument1;
         private System.Windows.Forms.PrintPreviewDialog printPreviewDialog1;
+        private System.Windows.Forms.Label lblDiscount;
+        private System.Windows.Forms.Label lblBalance;
     }
 }

@@ -31,10 +31,8 @@
             this.panel2 = new System.Windows.Forms.Panel();
             this.label3 = new System.Windows.Forms.Label();
             this.panel1 = new System.Windows.Forms.Panel();
-            this.dtpDischargeDate = new System.Windows.Forms.DateTimePicker();
             this.txtTotalBill = new System.Windows.Forms.TextBox();
             this.txtPatientName = new System.Windows.Forms.TextBox();
-            this.label2 = new System.Windows.Forms.Label();
             this.btnRefresh = new System.Windows.Forms.Button();
             this.btnDischarge = new System.Windows.Forms.Button();
             this.cmbAdmissionID = new System.Windows.Forms.ComboBox();
@@ -48,6 +46,8 @@
             this.panel3 = new System.Windows.Forms.Panel();
             this.label1 = new System.Windows.Forms.Label();
             this.dgvDischargedPatients = new System.Windows.Forms.DataGridView();
+            this.label2 = new System.Windows.Forms.Label();
+            this.textBox1 = new System.Windows.Forms.TextBox();
             this.panel2.SuspendLayout();
             this.panel1.SuspendLayout();
             this.panel3.SuspendLayout();
@@ -77,10 +77,11 @@
             // 
             // panel1
             // 
-            this.panel1.Controls.Add(this.dtpDischargeDate);
+            this.panel1.BackColor = System.Drawing.Color.White;
+            this.panel1.Controls.Add(this.textBox1);
+            this.panel1.Controls.Add(this.label2);
             this.panel1.Controls.Add(this.txtTotalBill);
             this.panel1.Controls.Add(this.txtPatientName);
-            this.panel1.Controls.Add(this.label2);
             this.panel1.Controls.Add(this.btnRefresh);
             this.panel1.Controls.Add(this.btnDischarge);
             this.panel1.Controls.Add(this.cmbAdmissionID);
@@ -91,18 +92,11 @@
             this.panel1.Controls.Add(this.label6);
             this.panel1.Controls.Add(this.label5);
             this.panel1.Controls.Add(this.label4);
-            this.panel1.Location = new System.Drawing.Point(2, 39);
+            this.panel1.Location = new System.Drawing.Point(2, 31);
             this.panel1.Name = "panel1";
-            this.panel1.Size = new System.Drawing.Size(1310, 100);
+            this.panel1.Size = new System.Drawing.Size(1310, 108);
             this.panel1.TabIndex = 11;
             this.panel1.Paint += new System.Windows.Forms.PaintEventHandler(this.panel1_Paint);
-            // 
-            // dtpDischargeDate
-            // 
-            this.dtpDischargeDate.Location = new System.Drawing.Point(1014, 43);
-            this.dtpDischargeDate.Name = "dtpDischargeDate";
-            this.dtpDischargeDate.Size = new System.Drawing.Size(208, 20);
-            this.dtpDischargeDate.TabIndex = 24;
             // 
             // txtTotalBill
             // 
@@ -119,15 +113,6 @@
             this.txtPatientName.ReadOnly = true;
             this.txtPatientName.Size = new System.Drawing.Size(194, 20);
             this.txtPatientName.TabIndex = 22;
-            // 
-            // label2
-            // 
-            this.label2.AutoSize = true;
-            this.label2.Location = new System.Drawing.Point(888, 47);
-            this.label2.Name = "label2";
-            this.label2.Size = new System.Drawing.Size(84, 13);
-            this.label2.TabIndex = 20;
-            this.label2.Text = "Discharge Date:";
             // 
             // btnRefresh
             // 
@@ -225,9 +210,9 @@
             this.panel3.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(192)))), ((int)(((byte)(0)))));
             this.panel3.Controls.Add(this.label1);
             this.panel3.ForeColor = System.Drawing.Color.Green;
-            this.panel3.Location = new System.Drawing.Point(2, 145);
+            this.panel3.Location = new System.Drawing.Point(-4, 145);
             this.panel3.Name = "panel3";
-            this.panel3.Size = new System.Drawing.Size(1310, 33);
+            this.panel3.Size = new System.Drawing.Size(1316, 33);
             this.panel3.TabIndex = 22;
             // 
             // label1
@@ -244,17 +229,34 @@
             // dgvDischargedPatients
             // 
             this.dgvDischargedPatients.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            this.dgvDischargedPatients.Location = new System.Drawing.Point(12, 176);
+            this.dgvDischargedPatients.Location = new System.Drawing.Point(2, 176);
             this.dgvDischargedPatients.Name = "dgvDischargedPatients";
-            this.dgvDischargedPatients.Size = new System.Drawing.Size(1286, 393);
+            this.dgvDischargedPatients.Size = new System.Drawing.Size(1307, 393);
             this.dgvDischargedPatients.TabIndex = 23;
             this.dgvDischargedPatients.CellContentClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvDischargedPatients_CellContentClick);
+            // 
+            // label2
+            // 
+            this.label2.AutoSize = true;
+            this.label2.Location = new System.Drawing.Point(862, 43);
+            this.label2.Name = "label2";
+            this.label2.Size = new System.Drawing.Size(110, 13);
+            this.label2.TabIndex = 24;
+            this.label2.Text = "Reason of Discharge:";
+            // 
+            // textBox1
+            // 
+            this.textBox1.Location = new System.Drawing.Point(1014, 40);
+            this.textBox1.Multiline = true;
+            this.textBox1.Name = "textBox1";
+            this.textBox1.Size = new System.Drawing.Size(208, 48);
+            this.textBox1.TabIndex = 25;
             // 
             // Discharge_Form
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(255)))), ((int)(((byte)(192)))));
+            this.BackColor = System.Drawing.Color.White;
             this.ClientSize = new System.Drawing.Size(1310, 581);
             this.Controls.Add(this.dgvDischargedPatients);
             this.Controls.Add(this.panel3);
@@ -279,10 +281,8 @@
         private System.Windows.Forms.Panel panel2;
         private System.Windows.Forms.Label label3;
         private System.Windows.Forms.Panel panel1;
-        private System.Windows.Forms.DateTimePicker dtpDischargeDate;
         private System.Windows.Forms.TextBox txtTotalBill;
         private System.Windows.Forms.TextBox txtPatientName;
-        private System.Windows.Forms.Label label2;
         private System.Windows.Forms.Button btnRefresh;
         private System.Windows.Forms.Button btnDischarge;
         private System.Windows.Forms.ComboBox cmbAdmissionID;
@@ -296,5 +296,7 @@
         private System.Windows.Forms.Panel panel3;
         private System.Windows.Forms.Label label1;
         private System.Windows.Forms.DataGridView dgvDischargedPatients;
+        private System.Windows.Forms.TextBox textBox1;
+        private System.Windows.Forms.Label label2;
     }
 }

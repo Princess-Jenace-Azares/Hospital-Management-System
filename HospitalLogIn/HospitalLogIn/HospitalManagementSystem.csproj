@@ -68,6 +68,12 @@
     <Compile Include="Discharge_Form.Designer.cs">
       <DependentUpon>Discharge_Form.cs</DependentUpon>
     </Compile>
+    <Compile Include="MedicalRecord.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="MedicalRecord.Designer.cs">
+      <DependentUpon>MedicalRecord.cs</DependentUpon>
+    </Compile>
     <Compile Include="Patient Services&amp;Charges.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -122,6 +128,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="Discharge_Form.resx">
       <DependentUpon>Discharge_Form.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="MedicalRecord.resx">
+      <DependentUpon>MedicalRecord.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Patient Services&amp;Charges.resx">
       <DependentUpon>Patient Services&amp;Charges.cs</DependentUpon>
