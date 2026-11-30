@@ -1,5 +1,4 @@
-﻿
-using System;
+﻿using System;
 using System.Data;
 using System.Data.SqlClient;
 using System.Windows.Forms;
@@ -275,7 +274,7 @@ namespace HospitalLogIn
 
             txtPatientID.Text = Convert.ToString(row.Cells["PatientID"].Value);
             txtPatientName.Text = Convert.ToString(row.Cells["PatientName"].Value);
-            txtAge.Text = Convert.ToString(row.Cells["Age"].Value);
+            
             cmbGender.Text = Convert.ToString(row.Cells["Gender"].Value);
 
             txtAddress.Text = Convert.ToString(row.Cells["Address"].Value);
@@ -330,7 +329,7 @@ namespace HospitalLogIn
         private void ClearFields()
         {
             txtPatientName.Clear();
-            txtAge.Clear();
+            
             txtAddress.Clear();
 
             cmbGender.SelectedIndex = -1;

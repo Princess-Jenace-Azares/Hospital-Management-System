@@ -29,11 +29,7 @@
         private void InitializeComponent()
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(LogIn));
-            this.rdoAdmin = new System.Windows.Forms.RadioButton();
-            this.rdoBillingStaff = new System.Windows.Forms.RadioButton();
-            this.rdoCashier = new System.Windows.Forms.RadioButton();
             this.label1 = new System.Windows.Forms.Label();
-            this.label2 = new System.Windows.Forms.Label();
             this.label3 = new System.Windows.Forms.Label();
             this.label4 = new System.Windows.Forms.Label();
             this.txtUsername = new System.Windows.Forms.TextBox();
@@ -48,45 +44,6 @@
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).BeginInit();
             this.SuspendLayout();
             // 
-            // rdoAdmin
-            // 
-            this.rdoAdmin.AutoSize = true;
-            this.rdoAdmin.Font = new System.Drawing.Font("Microsoft Sans Serif", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.rdoAdmin.ForeColor = System.Drawing.Color.Green;
-            this.rdoAdmin.Location = new System.Drawing.Point(361, 108);
-            this.rdoAdmin.Name = "rdoAdmin";
-            this.rdoAdmin.Size = new System.Drawing.Size(68, 20);
-            this.rdoAdmin.TabIndex = 0;
-            this.rdoAdmin.TabStop = true;
-            this.rdoAdmin.Text = "Admin";
-            this.rdoAdmin.UseVisualStyleBackColor = true;
-            // 
-            // rdoBillingStaff
-            // 
-            this.rdoBillingStaff.AutoSize = true;
-            this.rdoBillingStaff.Font = new System.Drawing.Font("Microsoft Sans Serif", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.rdoBillingStaff.ForeColor = System.Drawing.Color.Green;
-            this.rdoBillingStaff.Location = new System.Drawing.Point(523, 108);
-            this.rdoBillingStaff.Name = "rdoBillingStaff";
-            this.rdoBillingStaff.Size = new System.Drawing.Size(103, 20);
-            this.rdoBillingStaff.TabIndex = 1;
-            this.rdoBillingStaff.TabStop = true;
-            this.rdoBillingStaff.Text = "Billing Staff";
-            this.rdoBillingStaff.UseVisualStyleBackColor = true;
-            // 
-            // rdoCashier
-            // 
-            this.rdoCashier.AutoSize = true;
-            this.rdoCashier.Font = new System.Drawing.Font("Microsoft Sans Serif", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.rdoCashier.ForeColor = System.Drawing.Color.Green;
-            this.rdoCashier.Location = new System.Drawing.Point(686, 108);
-            this.rdoCashier.Name = "rdoCashier";
-            this.rdoCashier.Size = new System.Drawing.Size(78, 20);
-            this.rdoCashier.TabIndex = 2;
-            this.rdoCashier.TabStop = true;
-            this.rdoCashier.Text = "Cashier";
-            this.rdoCashier.UseVisualStyleBackColor = true;
-            // 
             // label1
             // 
             this.label1.AutoSize = true;
@@ -98,20 +55,10 @@
             this.label1.TabIndex = 3;
             this.label1.Text = "Login";
             // 
-            // label2
-            // 
-            this.label2.AutoSize = true;
-            this.label2.ForeColor = System.Drawing.Color.Silver;
-            this.label2.Location = new System.Drawing.Point(471, 74);
-            this.label2.Name = "label2";
-            this.label2.Size = new System.Drawing.Size(205, 13);
-            this.label2.TabIndex = 4;
-            this.label2.Text = "Select your role and enter your credentials";
-            // 
             // label3
             // 
             this.label3.AutoSize = true;
-            this.label3.Location = new System.Drawing.Point(337, 141);
+            this.label3.Location = new System.Drawing.Point(337, 71);
             this.label3.Name = "label3";
             this.label3.Size = new System.Drawing.Size(55, 13);
             this.label3.TabIndex = 5;
@@ -120,7 +67,7 @@
             // label4
             // 
             this.label4.AutoSize = true;
-            this.label4.Location = new System.Drawing.Point(339, 202);
+            this.label4.Location = new System.Drawing.Point(337, 145);
             this.label4.Name = "label4";
             this.label4.Size = new System.Drawing.Size(53, 13);
             this.label4.TabIndex = 6;
@@ -128,14 +75,14 @@
             // 
             // txtUsername
             // 
-            this.txtUsername.Location = new System.Drawing.Point(340, 167);
+            this.txtUsername.Location = new System.Drawing.Point(338, 88);
             this.txtUsername.Name = "txtUsername";
             this.txtUsername.Size = new System.Drawing.Size(490, 20);
             this.txtUsername.TabIndex = 7;
             // 
             // txtPassword
             // 
-            this.txtPassword.Location = new System.Drawing.Point(340, 227);
+            this.txtPassword.Location = new System.Drawing.Point(340, 161);
             this.txtPassword.Name = "txtPassword";
             this.txtPassword.Size = new System.Drawing.Size(490, 20);
             this.txtPassword.TabIndex = 8;
@@ -145,9 +92,9 @@
             this.btnLogin.BackColor = System.Drawing.Color.Green;
             this.btnLogin.Font = new System.Drawing.Font("Microsoft Sans Serif", 11.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnLogin.ForeColor = System.Drawing.Color.White;
-            this.btnLogin.Location = new System.Drawing.Point(342, 253);
+            this.btnLogin.Location = new System.Drawing.Point(340, 204);
             this.btnLogin.Name = "btnLogin";
-            this.btnLogin.Size = new System.Drawing.Size(459, 42);
+            this.btnLogin.Size = new System.Drawing.Size(490, 42);
             this.btnLogin.TabIndex = 9;
             this.btnLogin.Text = "LOGIN";
             this.btnLogin.UseVisualStyleBackColor = false;
@@ -157,7 +104,7 @@
             // 
             this.label5.AutoSize = true;
             this.label5.ForeColor = System.Drawing.Color.Silver;
-            this.label5.Location = new System.Drawing.Point(484, 311);
+            this.label5.Location = new System.Drawing.Point(484, 249);
             this.label5.Name = "label5";
             this.label5.Size = new System.Drawing.Size(183, 13);
             this.label5.TabIndex = 10;
@@ -219,11 +166,7 @@
             this.Controls.Add(this.txtUsername);
             this.Controls.Add(this.label4);
             this.Controls.Add(this.label3);
-            this.Controls.Add(this.label2);
             this.Controls.Add(this.label1);
-            this.Controls.Add(this.rdoCashier);
-            this.Controls.Add(this.rdoBillingStaff);
-            this.Controls.Add(this.rdoAdmin);
             this.Name = "LogIn";
             this.Text = "Login";
             this.Load += new System.EventHandler(this.LogIn_Load);
@@ -236,12 +179,7 @@
         }
 
         #endregion
-
-        private System.Windows.Forms.RadioButton rdoAdmin;
-        private System.Windows.Forms.RadioButton rdoBillingStaff;
-        private System.Windows.Forms.RadioButton rdoCashier;
         private System.Windows.Forms.Label label1;
-        private System.Windows.Forms.Label label2;
         private System.Windows.Forms.Label label3;
         private System.Windows.Forms.Label label4;
         private System.Windows.Forms.TextBox txtUsername;

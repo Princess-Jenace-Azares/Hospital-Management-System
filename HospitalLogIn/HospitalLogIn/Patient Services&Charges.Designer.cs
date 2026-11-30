@@ -29,9 +29,10 @@
         private void InitializeComponent()
         {
             this.panel1 = new System.Windows.Forms.Panel();
+            this.label9 = new System.Windows.Forms.Label();
+            this.cmbMedicine = new System.Windows.Forms.ComboBox();
             this.label8 = new System.Windows.Forms.Label();
             this.txtPatientID = new System.Windows.Forms.TextBox();
-            this.txtPatientName = new System.Windows.Forms.TextBox();
             this.cmbAdmissionID = new System.Windows.Forms.ComboBox();
             this.label7 = new System.Windows.Forms.Label();
             this.panel3 = new System.Windows.Forms.Panel();
@@ -50,6 +51,9 @@
             this.label3 = new System.Windows.Forms.Label();
             this.panel4 = new System.Windows.Forms.Panel();
             this.label2 = new System.Windows.Forms.Label();
+            this.btnSearchPatient = new System.Windows.Forms.Button();
+            this.cmbPatientName = new System.Windows.Forms.ComboBox();
+            this.btnViewBill = new System.Windows.Forms.Button();
             this.panel1.SuspendLayout();
             this.panel3.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvServices)).BeginInit();
@@ -59,9 +63,13 @@
             // 
             // panel1
             // 
+            this.panel1.Controls.Add(this.btnViewBill);
+            this.panel1.Controls.Add(this.cmbPatientName);
+            this.panel1.Controls.Add(this.btnSearchPatient);
+            this.panel1.Controls.Add(this.label9);
+            this.panel1.Controls.Add(this.cmbMedicine);
             this.panel1.Controls.Add(this.label8);
             this.panel1.Controls.Add(this.txtPatientID);
-            this.panel1.Controls.Add(this.txtPatientName);
             this.panel1.Controls.Add(this.cmbAdmissionID);
             this.panel1.Controls.Add(this.label7);
             this.panel1.Controls.Add(this.panel3);
@@ -80,6 +88,23 @@
             this.panel1.TabIndex = 10;
             this.panel1.Paint += new System.Windows.Forms.PaintEventHandler(this.panel1_Paint);
             // 
+            // label9
+            // 
+            this.label9.AutoSize = true;
+            this.label9.Location = new System.Drawing.Point(49, 82);
+            this.label9.Name = "label9";
+            this.label9.Size = new System.Drawing.Size(53, 13);
+            this.label9.TabIndex = 23;
+            this.label9.Text = "Medicine:";
+            // 
+            // cmbMedicine
+            // 
+            this.cmbMedicine.FormattingEnabled = true;
+            this.cmbMedicine.Location = new System.Drawing.Point(160, 74);
+            this.cmbMedicine.Name = "cmbMedicine";
+            this.cmbMedicine.Size = new System.Drawing.Size(242, 21);
+            this.cmbMedicine.TabIndex = 22;
+            // 
             // label8
             // 
             this.label8.AutoSize = true;
@@ -96,14 +121,6 @@
             this.txtPatientID.ReadOnly = true;
             this.txtPatientID.Size = new System.Drawing.Size(242, 20);
             this.txtPatientID.TabIndex = 20;
-            // 
-            // txtPatientName
-            // 
-            this.txtPatientName.Location = new System.Drawing.Point(969, 44);
-            this.txtPatientName.Name = "txtPatientName";
-            this.txtPatientName.ReadOnly = true;
-            this.txtPatientName.Size = new System.Drawing.Size(233, 20);
-            this.txtPatientName.TabIndex = 19;
             // 
             // cmbAdmissionID
             // 
@@ -226,9 +243,9 @@
             // dgvServices
             // 
             this.dgvServices.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            this.dgvServices.Location = new System.Drawing.Point(1, 184);
+            this.dgvServices.Location = new System.Drawing.Point(1, 177);
             this.dgvServices.Name = "dgvServices";
-            this.dgvServices.Size = new System.Drawing.Size(1307, 395);
+            this.dgvServices.Size = new System.Drawing.Size(1307, 289);
             this.dgvServices.TabIndex = 11;
             // 
             // panel2
@@ -256,7 +273,7 @@
             this.panel4.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(192)))), ((int)(((byte)(0)))));
             this.panel4.Controls.Add(this.label2);
             this.panel4.ForeColor = System.Drawing.Color.White;
-            this.panel4.Location = new System.Drawing.Point(1, 154);
+            this.panel4.Location = new System.Drawing.Point(1, 151);
             this.panel4.Name = "panel4";
             this.panel4.Size = new System.Drawing.Size(1310, 34);
             this.panel4.TabIndex = 13;
@@ -270,6 +287,38 @@
             this.label2.Size = new System.Drawing.Size(123, 16);
             this.label2.TabIndex = 0;
             this.label2.Text = "Service Records";
+            // 
+            // btnSearchPatient
+            // 
+            this.btnSearchPatient.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(192)))), ((int)(((byte)(0)))));
+            this.btnSearchPatient.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnSearchPatient.ForeColor = System.Drawing.Color.White;
+            this.btnSearchPatient.Location = new System.Drawing.Point(1199, 43);
+            this.btnSearchPatient.Name = "btnSearchPatient";
+            this.btnSearchPatient.Size = new System.Drawing.Size(98, 26);
+            this.btnSearchPatient.TabIndex = 24;
+            this.btnSearchPatient.Text = "Search";
+            this.btnSearchPatient.UseVisualStyleBackColor = false;
+            // 
+            // cmbPatientName
+            // 
+            this.cmbPatientName.FormattingEnabled = true;
+            this.cmbPatientName.Location = new System.Drawing.Point(936, 51);
+            this.cmbPatientName.Name = "cmbPatientName";
+            this.cmbPatientName.Size = new System.Drawing.Size(233, 21);
+            this.cmbPatientName.TabIndex = 25;
+            // 
+            // btnViewBill
+            // 
+            this.btnViewBill.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(192)))), ((int)(((byte)(0)))));
+            this.btnViewBill.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnViewBill.ForeColor = System.Drawing.Color.White;
+            this.btnViewBill.Location = new System.Drawing.Point(618, 70);
+            this.btnViewBill.Name = "btnViewBill";
+            this.btnViewBill.Size = new System.Drawing.Size(121, 34);
+            this.btnViewBill.TabIndex = 26;
+            this.btnViewBill.Text = "View Bill";
+            this.btnViewBill.UseVisualStyleBackColor = false;
             // 
             // Patient_Services_Charges
             // 
@@ -316,10 +365,14 @@
         private System.Windows.Forms.Label label3;
         private System.Windows.Forms.Panel panel4;
         private System.Windows.Forms.Label label2;
-        private System.Windows.Forms.TextBox txtPatientName;
         private System.Windows.Forms.ComboBox cmbAdmissionID;
         private System.Windows.Forms.Label label7;
         private System.Windows.Forms.Label label8;
         private System.Windows.Forms.TextBox txtPatientID;
+        private System.Windows.Forms.Label label9;
+        private System.Windows.Forms.ComboBox cmbMedicine;
+        private System.Windows.Forms.Button btnSearchPatient;
+        private System.Windows.Forms.ComboBox cmbPatientName;
+        private System.Windows.Forms.Button btnViewBill;
     }
 }

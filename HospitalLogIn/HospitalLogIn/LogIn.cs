@@ -18,82 +18,51 @@ namespace HospitalLogIn
 
         private void btnLogin_Click(object sender, EventArgs e)
         {
-            string username = txtUsername.Text.Trim();
+            string username = txtUsername.Text.Trim().ToLower();
             string password = txtPassword.Text;
             string role = "";
 
-            // Check selected role
-            if (rdoAdmin.Checked)
+            if (username == "admin" && password == "admin123")
             {
                 role = "Admin";
             }
-            else if (rdoBillingStaff.Checked)
+            else if (username == "billing" && password == "billing123")
             {
                 role = "Billing";
             }
-            else if (rdoCashier.Checked)
+            else if (username == "cashier" && password == "cashier123")
             {
                 role = "Cashier";
             }
             else
             {
-                MessageBox.Show("Please select your role.");
-                return;
-            }
-
-            // Validate login credentials
-            bool valid = false;
-
-            if (role == "Admin" &&
-                username == "admin" &&
-                password == "admin123")
-            {
-                valid = true;
-            }
-            else if (role == "Billing" &&
-                     username == "billing" &&
-                     password == "billing123")
-            {
-                valid = true;
-            }
-            else if (role == "Cashier" &&
-                     username == "cashier" &&
-                     password == "cashier123")
-            {
-                valid = true;
-            }
-
-            if (valid)
-            {
-                try
-                {
-                    LandingPage landing = new LandingPage(role);
-
-                    this.Hide();
-
-                    landing.ShowDialog();
-
-                    this.Close();
-                }
-                catch (Exception ex)
-                {
-                    this.Show();
-
-                    MessageBox.Show(
-                        "Unable to open the Landing Page:\n" + ex.Message,
-                        "Error",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Error
-                    );
-                }
-            }
-            else
-            {
                 MessageBox.Show(
-                    "Invalid username, password, or role.",
+                    "Invalid username or password.",
                     "Login Failed",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning
+                );
+
+                return;
+            }
+
+            try
+            {
+                LandingPage landing = new LandingPage(role);
+
+                this.Hide();
+                landing.ShowDialog();
+                this.Close();
+            }
+            catch (Exception ex)
+            {
+                this.Show();
+
+                MessageBox.Show(
+                    "Unable to open the Landing Page:\n" + ex.Message,
+                    "Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error
                 );
             }
         }
