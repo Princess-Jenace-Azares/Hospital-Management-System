@@ -31,6 +31,8 @@
             this.panel2 = new System.Windows.Forms.Panel();
             this.label3 = new System.Windows.Forms.Label();
             this.panel1 = new System.Windows.Forms.Panel();
+            this.txtReasonOfDischarge = new System.Windows.Forms.TextBox();
+            this.label2 = new System.Windows.Forms.Label();
             this.txtTotalBill = new System.Windows.Forms.TextBox();
             this.txtPatientName = new System.Windows.Forms.TextBox();
             this.btnRefresh = new System.Windows.Forms.Button();
@@ -46,8 +48,6 @@
             this.panel3 = new System.Windows.Forms.Panel();
             this.label1 = new System.Windows.Forms.Label();
             this.dgvDischargedPatients = new System.Windows.Forms.DataGridView();
-            this.label2 = new System.Windows.Forms.Label();
-            this.textBox1 = new System.Windows.Forms.TextBox();
             this.panel2.SuspendLayout();
             this.panel1.SuspendLayout();
             this.panel3.SuspendLayout();
@@ -78,7 +78,7 @@
             // panel1
             // 
             this.panel1.BackColor = System.Drawing.Color.White;
-            this.panel1.Controls.Add(this.textBox1);
+            this.panel1.Controls.Add(this.txtReasonOfDischarge);
             this.panel1.Controls.Add(this.label2);
             this.panel1.Controls.Add(this.txtTotalBill);
             this.panel1.Controls.Add(this.txtPatientName);
@@ -97,6 +97,23 @@
             this.panel1.Size = new System.Drawing.Size(1310, 108);
             this.panel1.TabIndex = 11;
             this.panel1.Paint += new System.Windows.Forms.PaintEventHandler(this.panel1_Paint);
+            // 
+            // txtReasonOfDischarge
+            // 
+            this.txtReasonOfDischarge.Location = new System.Drawing.Point(1014, 40);
+            this.txtReasonOfDischarge.Multiline = true;
+            this.txtReasonOfDischarge.Name = "txtReasonOfDischarge";
+            this.txtReasonOfDischarge.Size = new System.Drawing.Size(208, 48);
+            this.txtReasonOfDischarge.TabIndex = 25;
+            // 
+            // label2
+            // 
+            this.label2.AutoSize = true;
+            this.label2.Location = new System.Drawing.Point(862, 43);
+            this.label2.Name = "label2";
+            this.label2.Size = new System.Drawing.Size(110, 13);
+            this.label2.TabIndex = 24;
+            this.label2.Text = "Reason of Discharge:";
             // 
             // txtTotalBill
             // 
@@ -235,23 +252,6 @@
             this.dgvDischargedPatients.TabIndex = 23;
             this.dgvDischargedPatients.CellContentClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvDischargedPatients_CellContentClick);
             // 
-            // label2
-            // 
-            this.label2.AutoSize = true;
-            this.label2.Location = new System.Drawing.Point(862, 43);
-            this.label2.Name = "label2";
-            this.label2.Size = new System.Drawing.Size(110, 13);
-            this.label2.TabIndex = 24;
-            this.label2.Text = "Reason of Discharge:";
-            // 
-            // textBox1
-            // 
-            this.textBox1.Location = new System.Drawing.Point(1014, 40);
-            this.textBox1.Multiline = true;
-            this.textBox1.Name = "textBox1";
-            this.textBox1.Size = new System.Drawing.Size(208, 48);
-            this.textBox1.TabIndex = 25;
-            // 
             // Discharge_Form
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -296,7 +296,7 @@
         private System.Windows.Forms.Panel panel3;
         private System.Windows.Forms.Label label1;
         private System.Windows.Forms.DataGridView dgvDischargedPatients;
-        private System.Windows.Forms.TextBox textBox1;
+        private System.Windows.Forms.TextBox txtReasonOfDischarge;
         private System.Windows.Forms.Label label2;
     }
 }

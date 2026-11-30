@@ -29,6 +29,17 @@
         private void InitializeComponent()
         {
             this.panel1 = new System.Windows.Forms.Panel();
+            this.txtMedicineTotal = new System.Windows.Forms.TextBox();
+            this.label12 = new System.Windows.Forms.Label();
+            this.label11 = new System.Windows.Forms.Label();
+            this.txtServicesTotal = new System.Windows.Forms.TextBox();
+            this.txtRoomCharge = new System.Windows.Forms.TextBox();
+            this.label9 = new System.Windows.Forms.Label();
+            this.txtDaysStayed = new System.Windows.Forms.TextBox();
+            this.label8 = new System.Windows.Forms.Label();
+            this.label7 = new System.Windows.Forms.Label();
+            this.txtRoomRate = new System.Windows.Forms.TextBox();
+            this.txtPaymentStatus = new System.Windows.Forms.TextBox();
             this.txtPatientName = new System.Windows.Forms.TextBox();
             this.cmbAdmissionID = new System.Windows.Forms.ComboBox();
             this.label2 = new System.Windows.Forms.Label();
@@ -47,17 +58,6 @@
             this.panel3 = new System.Windows.Forms.Panel();
             this.label1 = new System.Windows.Forms.Label();
             this.dgvBilling = new System.Windows.Forms.DataGridView();
-            this.textBox1 = new System.Windows.Forms.TextBox();
-            this.textBox2 = new System.Windows.Forms.TextBox();
-            this.label7 = new System.Windows.Forms.Label();
-            this.label8 = new System.Windows.Forms.Label();
-            this.textBox3 = new System.Windows.Forms.TextBox();
-            this.label9 = new System.Windows.Forms.Label();
-            this.textBox4 = new System.Windows.Forms.TextBox();
-            this.textBox5 = new System.Windows.Forms.TextBox();
-            this.label11 = new System.Windows.Forms.Label();
-            this.label12 = new System.Windows.Forms.Label();
-            this.textBox6 = new System.Windows.Forms.TextBox();
             this.panel1.SuspendLayout();
             this.panel2.SuspendLayout();
             this.panel3.SuspendLayout();
@@ -67,17 +67,17 @@
             // panel1
             // 
             this.panel1.BackColor = System.Drawing.Color.White;
-            this.panel1.Controls.Add(this.textBox6);
+            this.panel1.Controls.Add(this.txtMedicineTotal);
             this.panel1.Controls.Add(this.label12);
             this.panel1.Controls.Add(this.label11);
-            this.panel1.Controls.Add(this.textBox5);
-            this.panel1.Controls.Add(this.textBox4);
+            this.panel1.Controls.Add(this.txtServicesTotal);
+            this.panel1.Controls.Add(this.txtRoomCharge);
             this.panel1.Controls.Add(this.label9);
-            this.panel1.Controls.Add(this.textBox3);
+            this.panel1.Controls.Add(this.txtDaysStayed);
             this.panel1.Controls.Add(this.label8);
             this.panel1.Controls.Add(this.label7);
-            this.panel1.Controls.Add(this.textBox2);
-            this.panel1.Controls.Add(this.textBox1);
+            this.panel1.Controls.Add(this.txtRoomRate);
+            this.panel1.Controls.Add(this.txtPaymentStatus);
             this.panel1.Controls.Add(this.txtPatientName);
             this.panel1.Controls.Add(this.cmbAdmissionID);
             this.panel1.Controls.Add(this.label2);
@@ -96,6 +96,96 @@
             this.panel1.Size = new System.Drawing.Size(1317, 159);
             this.panel1.TabIndex = 10;
             this.panel1.Paint += new System.Windows.Forms.PaintEventHandler(this.panel1_Paint);
+            // 
+            // txtMedicineTotal
+            // 
+            this.txtMedicineTotal.Location = new System.Drawing.Point(975, 10);
+            this.txtMedicineTotal.Name = "txtMedicineTotal";
+            this.txtMedicineTotal.ReadOnly = true;
+            this.txtMedicineTotal.Size = new System.Drawing.Size(200, 20);
+            this.txtMedicineTotal.TabIndex = 33;
+            // 
+            // label12
+            // 
+            this.label12.AutoSize = true;
+            this.label12.Location = new System.Drawing.Point(880, 15);
+            this.label12.Name = "label12";
+            this.label12.Size = new System.Drawing.Size(80, 13);
+            this.label12.TabIndex = 32;
+            this.label12.Text = "Medicine Total:";
+            // 
+            // label11
+            // 
+            this.label11.AutoSize = true;
+            this.label11.Location = new System.Drawing.Point(887, 42);
+            this.label11.Name = "label11";
+            this.label11.Size = new System.Drawing.Size(73, 13);
+            this.label11.TabIndex = 31;
+            this.label11.Text = "Service Total:";
+            // 
+            // txtServicesTotal
+            // 
+            this.txtServicesTotal.Location = new System.Drawing.Point(975, 39);
+            this.txtServicesTotal.Name = "txtServicesTotal";
+            this.txtServicesTotal.ReadOnly = true;
+            this.txtServicesTotal.Size = new System.Drawing.Size(200, 20);
+            this.txtServicesTotal.TabIndex = 30;
+            // 
+            // txtRoomCharge
+            // 
+            this.txtRoomCharge.Location = new System.Drawing.Point(494, 92);
+            this.txtRoomCharge.Name = "txtRoomCharge";
+            this.txtRoomCharge.Size = new System.Drawing.Size(231, 20);
+            this.txtRoomCharge.TabIndex = 29;
+            // 
+            // label9
+            // 
+            this.label9.AutoSize = true;
+            this.label9.Location = new System.Drawing.Point(395, 95);
+            this.label9.Name = "label9";
+            this.label9.Size = new System.Drawing.Size(75, 13);
+            this.label9.TabIndex = 28;
+            this.label9.Text = "Room Charge:";
+            // 
+            // txtDaysStayed
+            // 
+            this.txtDaysStayed.Location = new System.Drawing.Point(494, 65);
+            this.txtDaysStayed.Name = "txtDaysStayed";
+            this.txtDaysStayed.Size = new System.Drawing.Size(231, 20);
+            this.txtDaysStayed.TabIndex = 27;
+            // 
+            // label8
+            // 
+            this.label8.AutoSize = true;
+            this.label8.Location = new System.Drawing.Point(400, 68);
+            this.label8.Name = "label8";
+            this.label8.Size = new System.Drawing.Size(70, 13);
+            this.label8.TabIndex = 26;
+            this.label8.Text = "Days Stayed:";
+            // 
+            // label7
+            // 
+            this.label7.AutoSize = true;
+            this.label7.Location = new System.Drawing.Point(404, 42);
+            this.label7.Name = "label7";
+            this.label7.Size = new System.Drawing.Size(61, 13);
+            this.label7.TabIndex = 25;
+            this.label7.Text = "RoomRate:";
+            // 
+            // txtRoomRate
+            // 
+            this.txtRoomRate.Location = new System.Drawing.Point(494, 39);
+            this.txtRoomRate.Name = "txtRoomRate";
+            this.txtRoomRate.Size = new System.Drawing.Size(231, 20);
+            this.txtRoomRate.TabIndex = 24;
+            // 
+            // txtPaymentStatus
+            // 
+            this.txtPaymentStatus.Location = new System.Drawing.Point(494, 12);
+            this.txtPaymentStatus.Name = "txtPaymentStatus";
+            this.txtPaymentStatus.ReadOnly = true;
+            this.txtPaymentStatus.Size = new System.Drawing.Size(231, 20);
+            this.txtPaymentStatus.TabIndex = 23;
             // 
             // txtPatientName
             // 
@@ -178,6 +268,7 @@
             // 
             this.txtBillID.Location = new System.Drawing.Point(136, 10);
             this.txtBillID.Name = "txtBillID";
+            this.txtBillID.ReadOnly = true;
             this.txtBillID.Size = new System.Drawing.Size(211, 20);
             this.txtBillID.TabIndex = 7;
             // 
@@ -267,93 +358,6 @@
             this.dgvBilling.Size = new System.Drawing.Size(1314, 354);
             this.dgvBilling.TabIndex = 22;
             // 
-            // textBox1
-            // 
-            this.textBox1.Location = new System.Drawing.Point(494, 12);
-            this.textBox1.Name = "textBox1";
-            this.textBox1.Size = new System.Drawing.Size(231, 20);
-            this.textBox1.TabIndex = 23;
-            // 
-            // textBox2
-            // 
-            this.textBox2.Location = new System.Drawing.Point(494, 39);
-            this.textBox2.Name = "textBox2";
-            this.textBox2.Size = new System.Drawing.Size(231, 20);
-            this.textBox2.TabIndex = 24;
-            // 
-            // label7
-            // 
-            this.label7.AutoSize = true;
-            this.label7.Location = new System.Drawing.Point(404, 42);
-            this.label7.Name = "label7";
-            this.label7.Size = new System.Drawing.Size(61, 13);
-            this.label7.TabIndex = 25;
-            this.label7.Text = "RoomRate:";
-            // 
-            // label8
-            // 
-            this.label8.AutoSize = true;
-            this.label8.Location = new System.Drawing.Point(400, 68);
-            this.label8.Name = "label8";
-            this.label8.Size = new System.Drawing.Size(70, 13);
-            this.label8.TabIndex = 26;
-            this.label8.Text = "Days Stayed:";
-            // 
-            // textBox3
-            // 
-            this.textBox3.Location = new System.Drawing.Point(494, 65);
-            this.textBox3.Name = "textBox3";
-            this.textBox3.Size = new System.Drawing.Size(231, 20);
-            this.textBox3.TabIndex = 27;
-            // 
-            // label9
-            // 
-            this.label9.AutoSize = true;
-            this.label9.Location = new System.Drawing.Point(395, 95);
-            this.label9.Name = "label9";
-            this.label9.Size = new System.Drawing.Size(75, 13);
-            this.label9.TabIndex = 28;
-            this.label9.Text = "Room Charge:";
-            // 
-            // textBox4
-            // 
-            this.textBox4.Location = new System.Drawing.Point(494, 92);
-            this.textBox4.Name = "textBox4";
-            this.textBox4.Size = new System.Drawing.Size(231, 20);
-            this.textBox4.TabIndex = 29;
-            // 
-            // textBox5
-            // 
-            this.textBox5.Location = new System.Drawing.Point(975, 39);
-            this.textBox5.Name = "textBox5";
-            this.textBox5.Size = new System.Drawing.Size(200, 20);
-            this.textBox5.TabIndex = 30;
-            // 
-            // label11
-            // 
-            this.label11.AutoSize = true;
-            this.label11.Location = new System.Drawing.Point(887, 42);
-            this.label11.Name = "label11";
-            this.label11.Size = new System.Drawing.Size(73, 13);
-            this.label11.TabIndex = 31;
-            this.label11.Text = "Service Total:";
-            // 
-            // label12
-            // 
-            this.label12.AutoSize = true;
-            this.label12.Location = new System.Drawing.Point(880, 15);
-            this.label12.Name = "label12";
-            this.label12.Size = new System.Drawing.Size(80, 13);
-            this.label12.TabIndex = 32;
-            this.label12.Text = "Medicine Total:";
-            // 
-            // textBox6
-            // 
-            this.textBox6.Location = new System.Drawing.Point(975, 10);
-            this.textBox6.Name = "textBox6";
-            this.textBox6.Size = new System.Drawing.Size(200, 20);
-            this.textBox6.TabIndex = 33;
-            // 
             // BIllingStaff
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -400,15 +404,15 @@
         private System.Windows.Forms.ComboBox cmbAdmissionID;
         private System.Windows.Forms.Label label2;
         private System.Windows.Forms.Label label7;
-        private System.Windows.Forms.TextBox textBox2;
-        private System.Windows.Forms.TextBox textBox1;
-        private System.Windows.Forms.TextBox textBox4;
+        private System.Windows.Forms.TextBox txtRoomRate;
+        private System.Windows.Forms.TextBox txtPaymentStatus;
+        private System.Windows.Forms.TextBox txtRoomCharge;
         private System.Windows.Forms.Label label9;
-        private System.Windows.Forms.TextBox textBox3;
+        private System.Windows.Forms.TextBox txtDaysStayed;
         private System.Windows.Forms.Label label8;
-        private System.Windows.Forms.TextBox textBox6;
+        private System.Windows.Forms.TextBox txtMedicineTotal;
         private System.Windows.Forms.Label label12;
         private System.Windows.Forms.Label label11;
-        private System.Windows.Forms.TextBox textBox5;
+        private System.Windows.Forms.TextBox txtServicesTotal;
     }
 }

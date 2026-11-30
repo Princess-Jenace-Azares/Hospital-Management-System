@@ -32,6 +32,8 @@
             this.lblLogOut = new System.Windows.Forms.Label();
             this.label1 = new System.Windows.Forms.Label();
             this.panel2 = new System.Windows.Forms.Panel();
+            this.lblTransferRoom = new System.Windows.Forms.Label();
+            this.lblMedicalRecord = new System.Windows.Forms.Label();
             this.lblReports = new System.Windows.Forms.Label();
             this.lblDischarge = new System.Windows.Forms.Label();
             this.lblPayment = new System.Windows.Forms.Label();
@@ -40,8 +42,6 @@
             this.lblAdmission = new System.Windows.Forms.Label();
             this.lblPatientManagement = new System.Windows.Forms.Label();
             this.panelContent = new System.Windows.Forms.Panel();
-            this.lblMedicalRecord = new System.Windows.Forms.Label();
-            this.lblTransferRoom = new System.Windows.Forms.Label();
             this.panel1.SuspendLayout();
             this.panel2.SuspendLayout();
             this.SuspendLayout();
@@ -80,7 +80,7 @@
             // 
             // panel2
             // 
-            this.panel2.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(255)))), ((int)(((byte)(192)))));
+            this.panel2.BackColor = System.Drawing.Color.White;
             this.panel2.Controls.Add(this.lblTransferRoom);
             this.panel2.Controls.Add(this.lblMedicalRecord);
             this.panel2.Controls.Add(this.lblReports);
@@ -95,6 +95,26 @@
             this.panel2.Size = new System.Drawing.Size(1351, 43);
             this.panel2.TabIndex = 1;
             this.panel2.Paint += new System.Windows.Forms.PaintEventHandler(this.panel2_Paint);
+            // 
+            // lblTransferRoom
+            // 
+            this.lblTransferRoom.AutoSize = true;
+            this.lblTransferRoom.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblTransferRoom.Location = new System.Drawing.Point(656, 17);
+            this.lblTransferRoom.Name = "lblTransferRoom";
+            this.lblTransferRoom.Size = new System.Drawing.Size(89, 15);
+            this.lblTransferRoom.TabIndex = 8;
+            this.lblTransferRoom.Text = "Transfer Room";
+            // 
+            // lblMedicalRecord
+            // 
+            this.lblMedicalRecord.AutoSize = true;
+            this.lblMedicalRecord.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblMedicalRecord.Location = new System.Drawing.Point(1031, 17);
+            this.lblMedicalRecord.Name = "lblMedicalRecord";
+            this.lblMedicalRecord.Size = new System.Drawing.Size(94, 15);
+            this.lblMedicalRecord.TabIndex = 7;
+            this.lblMedicalRecord.Text = "Medical Record";
             // 
             // lblReports
             // 
@@ -174,31 +194,11 @@
             this.panelContent.Size = new System.Drawing.Size(1326, 620);
             this.panelContent.TabIndex = 2;
             // 
-            // lblMedicalRecord
-            // 
-            this.lblMedicalRecord.AutoSize = true;
-            this.lblMedicalRecord.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblMedicalRecord.Location = new System.Drawing.Point(1031, 17);
-            this.lblMedicalRecord.Name = "lblMedicalRecord";
-            this.lblMedicalRecord.Size = new System.Drawing.Size(94, 15);
-            this.lblMedicalRecord.TabIndex = 7;
-            this.lblMedicalRecord.Text = "Medical Record";
-            // 
-            // lblTransferRoom
-            // 
-            this.lblTransferRoom.AutoSize = true;
-            this.lblTransferRoom.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblTransferRoom.Location = new System.Drawing.Point(656, 17);
-            this.lblTransferRoom.Name = "lblTransferRoom";
-            this.lblTransferRoom.Size = new System.Drawing.Size(89, 15);
-            this.lblTransferRoom.TabIndex = 8;
-            this.lblTransferRoom.Text = "Transfer Room";
-            // 
             // LandingPage
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(255)))), ((int)(((byte)(192)))));
+            this.BackColor = System.Drawing.Color.White;
             this.ClientSize = new System.Drawing.Size(1350, 729);
             this.Controls.Add(this.panelContent);
             this.Controls.Add(this.panel2);

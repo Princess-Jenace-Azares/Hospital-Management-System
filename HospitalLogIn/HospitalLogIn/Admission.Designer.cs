@@ -32,6 +32,25 @@
             this.panel1 = new System.Windows.Forms.Panel();
             this.label3 = new System.Windows.Forms.Label();
             this.panel2 = new System.Windows.Forms.Panel();
+            this.label6 = new System.Windows.Forms.Label();
+            this.cmbServices = new System.Windows.Forms.ComboBox();
+            this.label16 = new System.Windows.Forms.Label();
+            this.btnRoomSearch = new System.Windows.Forms.Button();
+            this.txtRoomSearch = new System.Windows.Forms.TextBox();
+            this.label15 = new System.Windows.Forms.Label();
+            this.label14 = new System.Windows.Forms.Label();
+            this.label13 = new System.Windows.Forms.Label();
+            this.txtBloodType = new System.Windows.Forms.TextBox();
+            this.txtAllergy = new System.Windows.Forms.TextBox();
+            this.txtHeight = new System.Windows.Forms.TextBox();
+            this.label12 = new System.Windows.Forms.Label();
+            this.label11 = new System.Windows.Forms.Label();
+            this.cmbNurse = new System.Windows.Forms.ComboBox();
+            this.cmbDoctor = new System.Windows.Forms.ComboBox();
+            this.txtReasonOfAdmission = new System.Windows.Forms.TextBox();
+            this.cmbConsciousness = new System.Windows.Forms.ComboBox();
+            this.label8 = new System.Windows.Forms.Label();
+            this.label7 = new System.Windows.Forms.Label();
             this.txtAdmissionID = new System.Windows.Forms.TextBox();
             this.label1 = new System.Windows.Forms.Label();
             this.btnRefresh = new System.Windows.Forms.Button();
@@ -48,25 +67,7 @@
             this.panel3 = new System.Windows.Forms.Panel();
             this.label10 = new System.Windows.Forms.Label();
             this.dgvAdmission = new System.Windows.Forms.DataGridView();
-            this.label7 = new System.Windows.Forms.Label();
-            this.label8 = new System.Windows.Forms.Label();
-            this.comboBox1 = new System.Windows.Forms.ComboBox();
-            this.textBox1 = new System.Windows.Forms.TextBox();
-            this.comboBox2 = new System.Windows.Forms.ComboBox();
-            this.comboBox3 = new System.Windows.Forms.ComboBox();
-            this.label11 = new System.Windows.Forms.Label();
-            this.label12 = new System.Windows.Forms.Label();
-            this.textBox2 = new System.Windows.Forms.TextBox();
-            this.textBox3 = new System.Windows.Forms.TextBox();
-            this.textBox4 = new System.Windows.Forms.TextBox();
-            this.label13 = new System.Windows.Forms.Label();
-            this.label14 = new System.Windows.Forms.Label();
-            this.label15 = new System.Windows.Forms.Label();
-            this.textBox5 = new System.Windows.Forms.TextBox();
-            this.button1 = new System.Windows.Forms.Button();
-            this.label16 = new System.Windows.Forms.Label();
-            this.comboBox4 = new System.Windows.Forms.ComboBox();
-            this.label6 = new System.Windows.Forms.Label();
+            this.lblRoomAvailability = new System.Windows.Forms.Label();
             this.panel1.SuspendLayout();
             this.panel2.SuspendLayout();
             this.panel3.SuspendLayout();
@@ -105,23 +106,24 @@
             // panel2
             // 
             this.panel2.BackColor = System.Drawing.Color.White;
+            this.panel2.Controls.Add(this.lblRoomAvailability);
             this.panel2.Controls.Add(this.label6);
-            this.panel2.Controls.Add(this.comboBox4);
+            this.panel2.Controls.Add(this.cmbServices);
             this.panel2.Controls.Add(this.label16);
-            this.panel2.Controls.Add(this.button1);
-            this.panel2.Controls.Add(this.textBox5);
+            this.panel2.Controls.Add(this.btnRoomSearch);
+            this.panel2.Controls.Add(this.txtRoomSearch);
             this.panel2.Controls.Add(this.label15);
             this.panel2.Controls.Add(this.label14);
             this.panel2.Controls.Add(this.label13);
-            this.panel2.Controls.Add(this.textBox4);
-            this.panel2.Controls.Add(this.textBox3);
-            this.panel2.Controls.Add(this.textBox2);
+            this.panel2.Controls.Add(this.txtBloodType);
+            this.panel2.Controls.Add(this.txtAllergy);
+            this.panel2.Controls.Add(this.txtHeight);
             this.panel2.Controls.Add(this.label12);
             this.panel2.Controls.Add(this.label11);
-            this.panel2.Controls.Add(this.comboBox3);
-            this.panel2.Controls.Add(this.comboBox2);
-            this.panel2.Controls.Add(this.textBox1);
-            this.panel2.Controls.Add(this.comboBox1);
+            this.panel2.Controls.Add(this.cmbNurse);
+            this.panel2.Controls.Add(this.cmbDoctor);
+            this.panel2.Controls.Add(this.txtReasonOfAdmission);
+            this.panel2.Controls.Add(this.cmbConsciousness);
             this.panel2.Controls.Add(this.label8);
             this.panel2.Controls.Add(this.label7);
             this.panel2.Controls.Add(this.txtAdmissionID);
@@ -142,6 +144,170 @@
             this.panel2.Size = new System.Drawing.Size(1313, 180);
             this.panel2.TabIndex = 3;
             this.panel2.Paint += new System.Windows.Forms.PaintEventHandler(this.panel2_Paint);
+            // 
+            // label6
+            // 
+            this.label6.AutoSize = true;
+            this.label6.Location = new System.Drawing.Point(1042, 80);
+            this.label6.Name = "label6";
+            this.label6.Size = new System.Drawing.Size(51, 13);
+            this.label6.TabIndex = 38;
+            this.label6.Text = "Services:";
+            // 
+            // cmbServices
+            // 
+            this.cmbServices.FormattingEnabled = true;
+            this.cmbServices.Location = new System.Drawing.Point(1111, 77);
+            this.cmbServices.Name = "cmbServices";
+            this.cmbServices.Size = new System.Drawing.Size(168, 21);
+            this.cmbServices.TabIndex = 37;
+            // 
+            // label16
+            // 
+            this.label16.AutoSize = true;
+            this.label16.Location = new System.Drawing.Point(454, 54);
+            this.label16.Name = "label16";
+            this.label16.Size = new System.Drawing.Size(38, 13);
+            this.label16.TabIndex = 36;
+            this.label16.Text = "Room:";
+            // 
+            // btnRoomSearch
+            // 
+            this.btnRoomSearch.BackColor = System.Drawing.Color.Silver;
+            this.btnRoomSearch.Font = new System.Drawing.Font("Arial Rounded MT Bold", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnRoomSearch.Location = new System.Drawing.Point(1176, 135);
+            this.btnRoomSearch.Name = "btnRoomSearch";
+            this.btnRoomSearch.Size = new System.Drawing.Size(124, 33);
+            this.btnRoomSearch.TabIndex = 35;
+            this.btnRoomSearch.Text = "Room Search";
+            this.btnRoomSearch.UseVisualStyleBackColor = false;
+            // 
+            // txtRoomSearch
+            // 
+            this.txtRoomSearch.Location = new System.Drawing.Point(987, 135);
+            this.txtRoomSearch.Multiline = true;
+            this.txtRoomSearch.Name = "txtRoomSearch";
+            this.txtRoomSearch.Size = new System.Drawing.Size(183, 31);
+            this.txtRoomSearch.TabIndex = 34;
+            // 
+            // label15
+            // 
+            this.label15.AutoSize = true;
+            this.label15.Location = new System.Drawing.Point(786, 80);
+            this.label15.Name = "label15";
+            this.label15.Size = new System.Drawing.Size(41, 13);
+            this.label15.TabIndex = 33;
+            this.label15.Text = "Height:";
+            // 
+            // label14
+            // 
+            this.label14.AutoSize = true;
+            this.label14.Location = new System.Drawing.Point(786, 107);
+            this.label14.Name = "label14";
+            this.label14.Size = new System.Drawing.Size(41, 13);
+            this.label14.TabIndex = 32;
+            this.label14.Text = "Allergy:";
+            // 
+            // label13
+            // 
+            this.label13.AutoSize = true;
+            this.label13.Location = new System.Drawing.Point(763, 54);
+            this.label13.Name = "label13";
+            this.label13.Size = new System.Drawing.Size(64, 13);
+            this.label13.TabIndex = 31;
+            this.label13.Text = "Blood Type:";
+            // 
+            // txtBloodType
+            // 
+            this.txtBloodType.Location = new System.Drawing.Point(863, 51);
+            this.txtBloodType.Name = "txtBloodType";
+            this.txtBloodType.ReadOnly = true;
+            this.txtBloodType.Size = new System.Drawing.Size(134, 20);
+            this.txtBloodType.TabIndex = 30;
+            // 
+            // txtAllergy
+            // 
+            this.txtAllergy.Location = new System.Drawing.Point(863, 104);
+            this.txtAllergy.Name = "txtAllergy";
+            this.txtAllergy.ReadOnly = true;
+            this.txtAllergy.Size = new System.Drawing.Size(134, 20);
+            this.txtAllergy.TabIndex = 29;
+            // 
+            // txtHeight
+            // 
+            this.txtHeight.Location = new System.Drawing.Point(863, 77);
+            this.txtHeight.Name = "txtHeight";
+            this.txtHeight.ReadOnly = true;
+            this.txtHeight.Size = new System.Drawing.Size(134, 20);
+            this.txtHeight.TabIndex = 28;
+            // 
+            // label12
+            // 
+            this.label12.AutoSize = true;
+            this.label12.Location = new System.Drawing.Point(454, 107);
+            this.label12.Name = "label12";
+            this.label12.Size = new System.Drawing.Size(38, 13);
+            this.label12.TabIndex = 27;
+            this.label12.Text = "Nurse:";
+            // 
+            // label11
+            // 
+            this.label11.AutoSize = true;
+            this.label11.Location = new System.Drawing.Point(454, 80);
+            this.label11.Name = "label11";
+            this.label11.Size = new System.Drawing.Size(42, 13);
+            this.label11.TabIndex = 26;
+            this.label11.Text = "Doctor:";
+            // 
+            // cmbNurse
+            // 
+            this.cmbNurse.FormattingEnabled = true;
+            this.cmbNurse.Location = new System.Drawing.Point(517, 104);
+            this.cmbNurse.Name = "cmbNurse";
+            this.cmbNurse.Size = new System.Drawing.Size(205, 21);
+            this.cmbNurse.TabIndex = 25;
+            // 
+            // cmbDoctor
+            // 
+            this.cmbDoctor.FormattingEnabled = true;
+            this.cmbDoctor.Location = new System.Drawing.Point(517, 77);
+            this.cmbDoctor.Name = "cmbDoctor";
+            this.cmbDoctor.Size = new System.Drawing.Size(205, 21);
+            this.cmbDoctor.TabIndex = 24;
+            // 
+            // txtReasonOfAdmission
+            // 
+            this.txtReasonOfAdmission.Location = new System.Drawing.Point(124, 95);
+            this.txtReasonOfAdmission.Multiline = true;
+            this.txtReasonOfAdmission.Name = "txtReasonOfAdmission";
+            this.txtReasonOfAdmission.Size = new System.Drawing.Size(236, 32);
+            this.txtReasonOfAdmission.TabIndex = 23;
+            // 
+            // cmbConsciousness
+            // 
+            this.cmbConsciousness.FormattingEnabled = true;
+            this.cmbConsciousness.Location = new System.Drawing.Point(863, 26);
+            this.cmbConsciousness.Name = "cmbConsciousness";
+            this.cmbConsciousness.Size = new System.Drawing.Size(134, 21);
+            this.cmbConsciousness.TabIndex = 22;
+            // 
+            // label8
+            // 
+            this.label8.AutoSize = true;
+            this.label8.Location = new System.Drawing.Point(746, 30);
+            this.label8.Name = "label8";
+            this.label8.Size = new System.Drawing.Size(81, 13);
+            this.label8.TabIndex = 21;
+            this.label8.Text = "Consciousness:";
+            // 
+            // label7
+            // 
+            this.label7.AutoSize = true;
+            this.label7.Location = new System.Drawing.Point(8, 95);
+            this.label7.Name = "label7";
+            this.label7.Size = new System.Drawing.Size(98, 13);
+            this.label7.TabIndex = 20;
+            this.label7.Text = "Read of Admission:";
             // 
             // txtAdmissionID
             // 
@@ -289,166 +455,15 @@
             this.dgvAdmission.Size = new System.Drawing.Size(1310, 365);
             this.dgvAdmission.TabIndex = 0;
             // 
-            // label7
+            // lblRoomAvailability
             // 
-            this.label7.AutoSize = true;
-            this.label7.Location = new System.Drawing.Point(8, 95);
-            this.label7.Name = "label7";
-            this.label7.Size = new System.Drawing.Size(98, 13);
-            this.label7.TabIndex = 20;
-            this.label7.Text = "Read of Admission:";
-            // 
-            // label8
-            // 
-            this.label8.AutoSize = true;
-            this.label8.Location = new System.Drawing.Point(746, 30);
-            this.label8.Name = "label8";
-            this.label8.Size = new System.Drawing.Size(81, 13);
-            this.label8.TabIndex = 21;
-            this.label8.Text = "Consciousness:";
-            // 
-            // comboBox1
-            // 
-            this.comboBox1.FormattingEnabled = true;
-            this.comboBox1.Location = new System.Drawing.Point(863, 26);
-            this.comboBox1.Name = "comboBox1";
-            this.comboBox1.Size = new System.Drawing.Size(134, 21);
-            this.comboBox1.TabIndex = 22;
-            // 
-            // textBox1
-            // 
-            this.textBox1.Location = new System.Drawing.Point(124, 95);
-            this.textBox1.Multiline = true;
-            this.textBox1.Name = "textBox1";
-            this.textBox1.Size = new System.Drawing.Size(236, 32);
-            this.textBox1.TabIndex = 23;
-            // 
-            // comboBox2
-            // 
-            this.comboBox2.FormattingEnabled = true;
-            this.comboBox2.Location = new System.Drawing.Point(517, 77);
-            this.comboBox2.Name = "comboBox2";
-            this.comboBox2.Size = new System.Drawing.Size(205, 21);
-            this.comboBox2.TabIndex = 24;
-            // 
-            // comboBox3
-            // 
-            this.comboBox3.FormattingEnabled = true;
-            this.comboBox3.Location = new System.Drawing.Point(517, 104);
-            this.comboBox3.Name = "comboBox3";
-            this.comboBox3.Size = new System.Drawing.Size(205, 21);
-            this.comboBox3.TabIndex = 25;
-            // 
-            // label11
-            // 
-            this.label11.AutoSize = true;
-            this.label11.Location = new System.Drawing.Point(454, 80);
-            this.label11.Name = "label11";
-            this.label11.Size = new System.Drawing.Size(42, 13);
-            this.label11.TabIndex = 26;
-            this.label11.Text = "Doctor:";
-            // 
-            // label12
-            // 
-            this.label12.AutoSize = true;
-            this.label12.Location = new System.Drawing.Point(454, 107);
-            this.label12.Name = "label12";
-            this.label12.Size = new System.Drawing.Size(38, 13);
-            this.label12.TabIndex = 27;
-            this.label12.Text = "Nurse:";
-            // 
-            // textBox2
-            // 
-            this.textBox2.Location = new System.Drawing.Point(863, 77);
-            this.textBox2.Name = "textBox2";
-            this.textBox2.Size = new System.Drawing.Size(134, 20);
-            this.textBox2.TabIndex = 28;
-            // 
-            // textBox3
-            // 
-            this.textBox3.Location = new System.Drawing.Point(863, 104);
-            this.textBox3.Name = "textBox3";
-            this.textBox3.Size = new System.Drawing.Size(134, 20);
-            this.textBox3.TabIndex = 29;
-            // 
-            // textBox4
-            // 
-            this.textBox4.Location = new System.Drawing.Point(863, 51);
-            this.textBox4.Name = "textBox4";
-            this.textBox4.Size = new System.Drawing.Size(134, 20);
-            this.textBox4.TabIndex = 30;
-            // 
-            // label13
-            // 
-            this.label13.AutoSize = true;
-            this.label13.Location = new System.Drawing.Point(763, 54);
-            this.label13.Name = "label13";
-            this.label13.Size = new System.Drawing.Size(64, 13);
-            this.label13.TabIndex = 31;
-            this.label13.Text = "Blood Type:";
-            // 
-            // label14
-            // 
-            this.label14.AutoSize = true;
-            this.label14.Location = new System.Drawing.Point(786, 107);
-            this.label14.Name = "label14";
-            this.label14.Size = new System.Drawing.Size(41, 13);
-            this.label14.TabIndex = 32;
-            this.label14.Text = "Allergy:";
-            // 
-            // label15
-            // 
-            this.label15.AutoSize = true;
-            this.label15.Location = new System.Drawing.Point(786, 80);
-            this.label15.Name = "label15";
-            this.label15.Size = new System.Drawing.Size(41, 13);
-            this.label15.TabIndex = 33;
-            this.label15.Text = "Height:";
-            // 
-            // textBox5
-            // 
-            this.textBox5.Location = new System.Drawing.Point(1019, 135);
-            this.textBox5.Multiline = true;
-            this.textBox5.Name = "textBox5";
-            this.textBox5.Size = new System.Drawing.Size(183, 31);
-            this.textBox5.TabIndex = 34;
-            // 
-            // button1
-            // 
-            this.button1.BackColor = System.Drawing.Color.Silver;
-            this.button1.Font = new System.Drawing.Font("Arial Rounded MT Bold", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.button1.Location = new System.Drawing.Point(1208, 135);
-            this.button1.Name = "button1";
-            this.button1.Size = new System.Drawing.Size(92, 33);
-            this.button1.TabIndex = 35;
-            this.button1.Text = "Search";
-            this.button1.UseVisualStyleBackColor = false;
-            // 
-            // label16
-            // 
-            this.label16.AutoSize = true;
-            this.label16.Location = new System.Drawing.Point(412, 52);
-            this.label16.Name = "label16";
-            this.label16.Size = new System.Drawing.Size(84, 13);
-            this.label16.TabIndex = 36;
-            this.label16.Text = "Available Room:";
-            // 
-            // comboBox4
-            // 
-            this.comboBox4.FormattingEnabled = true;
-            this.comboBox4.Location = new System.Drawing.Point(1111, 77);
-            this.comboBox4.Name = "comboBox4";
-            this.comboBox4.Size = new System.Drawing.Size(168, 21);
-            this.comboBox4.TabIndex = 37;
-            // 
-            // label6
-            // 
-            this.label6.AutoSize = true;
-            this.label6.Location = new System.Drawing.Point(1042, 80);
-            this.label6.Name = "label6";
-            this.label6.Size = new System.Drawing.Size(51, 13);
-            this.label6.TabIndex = 38;
-            this.label6.Text = "Services:";
+            this.lblRoomAvailability.AutoSize = true;
+            this.lblRoomAvailability.Font = new System.Drawing.Font("Arial Rounded MT Bold", 8.25F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblRoomAvailability.Location = new System.Drawing.Point(1026, 120);
+            this.lblRoomAvailability.Name = "lblRoomAvailability";
+            this.lblRoomAvailability.Size = new System.Drawing.Size(110, 12);
+            this.lblRoomAvailability.TabIndex = 39;
+            this.lblRoomAvailability.Text = "lblRoomAvailability";
             // 
             // Attendant__Nurse_Dashboard
             // 
@@ -498,23 +513,24 @@
         private System.Windows.Forms.TextBox txtAdmissionID;
         private System.Windows.Forms.Label label1;
         private System.Windows.Forms.Label label7;
-        private System.Windows.Forms.ComboBox comboBox1;
+        private System.Windows.Forms.ComboBox cmbConsciousness;
         private System.Windows.Forms.Label label8;
-        private System.Windows.Forms.TextBox textBox2;
+        private System.Windows.Forms.TextBox txtHeight;
         private System.Windows.Forms.Label label12;
         private System.Windows.Forms.Label label11;
-        private System.Windows.Forms.ComboBox comboBox3;
-        private System.Windows.Forms.ComboBox comboBox2;
-        private System.Windows.Forms.TextBox textBox1;
+        private System.Windows.Forms.ComboBox cmbNurse;
+        private System.Windows.Forms.ComboBox cmbDoctor;
+        private System.Windows.Forms.TextBox txtReasonOfAdmission;
         private System.Windows.Forms.Label label14;
         private System.Windows.Forms.Label label13;
-        private System.Windows.Forms.TextBox textBox4;
-        private System.Windows.Forms.TextBox textBox3;
-        private System.Windows.Forms.TextBox textBox5;
+        private System.Windows.Forms.TextBox txtBloodType;
+        private System.Windows.Forms.TextBox txtAllergy;
+        private System.Windows.Forms.TextBox txtRoomSearch;
         private System.Windows.Forms.Label label15;
         private System.Windows.Forms.Label label6;
-        private System.Windows.Forms.ComboBox comboBox4;
+        private System.Windows.Forms.ComboBox cmbServices;
         private System.Windows.Forms.Label label16;
-        private System.Windows.Forms.Button button1;
+        private System.Windows.Forms.Button btnRoomSearch;
+        private System.Windows.Forms.Label lblRoomAvailability;
     }
 }
